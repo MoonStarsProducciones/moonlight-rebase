@@ -12,8 +12,12 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Content.Client\Content.Client.csproj" />
+    <ProjectReference Include="..\Content.Client.Moonlight\Content.Client.Moonlight.csproj" />
     <ProjectReference Include="..\Content.Server\Content.Server.csproj" />
+    <ProjectReference Include="..\Content.Server.Moonlight\Content.Server.Moonlight.csproj" />
     <ProjectReference Include="..\Content.Shared\Content.Shared.csproj" />
+    <ProjectReference Include="..\Content.Shared.Moonlight\Content.Shared.Moonlight.csproj" />
+    <ProjectReference Include="..\Content.Common.Moonlight\Content.Common.Moonlight.csproj" />
     <ProjectReference Include="..\Content.Tests\Content.Tests.csproj" />
   </ItemGroup>
   <Import Project="..\RobustToolbox\MSBuild\Robust.Properties.targets" />

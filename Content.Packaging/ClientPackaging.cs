@@ -83,7 +83,7 @@ public static class ClientPackaging
             inputPass,
             contentDir,
             "Content.Client",
-            new[] { "Content.Client", "Content.Shared", "Content.Shared.Database" },
+            new[] { "Content.Client", "Content.Client.Moonlight", "Content.Common.Moonlight", "Content.Shared", "Content.Shared.Moonlight", "Content.Shared.Database" },
             cancel: cancel);
 
         await RobustClientPackaging.WriteClientResources(

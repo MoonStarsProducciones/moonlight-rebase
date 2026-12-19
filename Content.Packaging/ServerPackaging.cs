@@ -234,7 +234,7 @@ public static class ServerPackaging
         // Remove .dll suffix and apply filtering.
         var names = depsContentExclusive.Select(p => p[..^4]).Where(p => !ServerNotExtraAssemblies.Any(p.StartsWith));
 
-        return names;
+        return names.Union(new[] { "Content.Common.Moonlight", "Content.Server.Moonlight", "Content.Shared.Moonlight" });
 
         IEnumerable<string> GetLibraryNames(string library) => deps.Libraries[library].GetDllNames();
     }
