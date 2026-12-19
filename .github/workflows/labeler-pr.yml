@@ -8,4 +8,4 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      - uses: actions/labeler@v5
+      - uses: actions/labeler@v7
