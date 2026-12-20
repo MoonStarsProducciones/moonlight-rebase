@@ -1,4 +1,4 @@
-<!-- Diretrizes: https://docs.moonlight-station.com.br/getting-started/pr-guideline -->
+<!-- Diretrizes: https://docs.moonlight-station.com.br/general-development/codebase-info/pull-request-guidelines/ -->
 
 ## Sobre o PR
 <!-- O que você mudou? -->
