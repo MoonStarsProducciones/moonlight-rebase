@@ -28,4 +28,3 @@
 "Changes: pt-BR Translations":
 - changed-files:
   - all-globs-to-all-files: 'Resources/Locale/pt-BR/**/*.ftl'
-
