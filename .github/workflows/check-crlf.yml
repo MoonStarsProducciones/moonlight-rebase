@@ -1,4 +1,4 @@
-﻿name: CRLF Check
+name: CRLF Check
 
 on:
   pull_request:
@@ -16,4 +16,4 @@ jobs:
     steps:
     - uses: actions/checkout@v7
     - name: Check for CRLF
-      run: Tools/check_crlf.py
+      run: python3 Tools/check_crlf.py

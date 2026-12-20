@@ -27,7 +27,7 @@
   <Import Project="..\RobustToolbox\MSBuild\Robust.EntitySystemSubscriptionsGenerator.targets" />
 
   <Target Name="BuildContentClientMoonlight" AfterTargets="Build"
-          Condition="'$(DesignTimeBuild)' != 'true' and '$(BuildContentMoonlight)' != 'true'">
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(BuildingSolutionFile)' != 'true' and '$(BuildContentMoonlight)' != 'true'">
     <MSBuild Projects="..\Content.Client.Moonlight\Content.Client.Moonlight.csproj"
              Targets="Restore;Build"
              Properties="Configuration=$(Configuration);FullRelease=$(FullRelease);TargetOs=$(TargetOs);BuildContentMoonlight=true" />
