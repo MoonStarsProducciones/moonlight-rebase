@@ -2,11 +2,11 @@ name: Build & Test Map Renderer
 
 on:
   push:
-    branches: [ master, staging, stable ]
+    branches: [ main ]
   merge_group:
   pull_request:
     types: [ opened, reopened, synchronize, ready_for_review ]
-    branches: [ master, staging, stable ]
+    branches: [ main ]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
@@ -23,7 +23,7 @@ jobs:
       contents: read
       packages: read
     steps:
-      - name: Checkout Master
+      - name: Checkout Main
         uses: actions/checkout@v7
 
       - name: Setup Submodule

@@ -25,6 +25,8 @@
   </Folder>
   <Project Path="Content.Benchmarks/Content.Benchmarks.csproj" />
   <Project Path="Content.Client/Content.Client.csproj" />
+  <Project Path="Content.Client.Moonlight/Content.Client.Moonlight.csproj" />
+  <Project Path="Content.Common.Moonlight/Content.Common.Moonlight.csproj" />
   <Project Path="Content.IntegrationTests/Content.IntegrationTests.csproj" />
   <Project Path="Content.MapRenderer/Content.MapRenderer.csproj" />
   <Project Path="Content.Packaging/Content.Packaging.csproj" />
@@ -35,8 +37,10 @@
   <Project Path="Content.Replay/Content.Replay.csproj" />
   <Project Path="Content.Server.Database/Content.Server.Database.csproj" />
   <Project Path="Content.Server/Content.Server.csproj" />
+  <Project Path="Content.Server.Moonlight/Content.Server.Moonlight.csproj" />
   <Project Path="Content.Shared.Database/Content.Shared.Database.csproj" />
   <Project Path="Content.Shared/Content.Shared.csproj" />
+  <Project Path="Content.Shared.Moonlight/Content.Shared.Moonlight.csproj" />
   <Project Path="Content.Tests/Content.Tests.csproj" />
   <Project Path="Content.Tools/Content.Tools.csproj" />
   <Project Path="Content.YAMLLinter/Content.YAMLLinter.csproj" />

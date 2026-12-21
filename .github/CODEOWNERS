@@ -3,29 +3,32 @@
 # Sorting by path instead of by who added it one day :(
 # this isn't how codeowners rules work pls read the first comment instead of trying to force a sorting order
 
-/Resources/ConfigPresets/WizardsDen/  @crazybrain23
-/Content.*/Administration/ @DrSmugleaf @crazybrain23
-/Resources/ServerInfo/ @crazybrain23
-/Resources/ServerInfo/Guidebook/ServerRules/ @crazybrain23
+/Resources/ConfigPresets/WizardsDen/ @dasprino007
+/Content.*/Administration/ @dasprino007
+/Resources/ServerInfo/ @dasprino007
+/Resources/ServerInfo/Guidebook/ServerRules/ @dasprino007
 
-/Resources/Prototypes/Maps/** @Emisse
-/Resources/Maps/** @Emisse
+/Resources/Prototypes/Maps/** @dasprino007
+/Resources/Maps/** @dasprino007
 
-/Resources/Prototypes/Body/ @DrSmugleaf # suffering
-/Resources/Prototypes/Entities/Mobs/Player/ @DrSmugleaf
-/Resources/Prototypes/Entities/Mobs/Species/ @DrSmugleaf
-/Resources/Prototypes/Guidebook/rules.yml @crazybrain23
-/Content.*/Body/ @DrSmugleaf
-/Content.YAMLLinter @DrSmugleaf
-/Content.Shared/Damage/ @DrSmugleaf
+/Resources/Prototypes/Body/ @dasprino007
+/Resources/Prototypes/Entities/Mobs/Player/ @dasprino007
+/Resources/Prototypes/Entities/Mobs/Species/ @dasprino007
+/Resources/Prototypes/Guidebook/rules.yml @dasprino007
+/Content.*/Body/ @dasprino007
+/Content.YAMLLinter @dasprino007
+/Content.Shared/Damage/ @dasprino007
 
-/Content.*/Anomaly/ @TheShuEd
-/Resources/Prototypes/Entities/Structures/Specific/anomalies.yml @TheShuEd
+/Content.*/Anomaly/ @dasprino007
+/Resources/Prototypes/Entities/Structures/Specific/anomalies.yml @dasprino007
 
-/Content.*/Forensics/ @ficcialfaint
+/Content.*/Forensics/ @dasprino007
 
 # SKREEEE
-/Content.*.Database/ @DrSmugleaf
-/Content.Shared.Database/Log*.cs @DrSmugleaf @crazybrain23
+/Content.*.Database/ @dasprino007
+/Content.Shared.Database/Log*.cs @dasprino007
 
-/Content.Server/Discord/ @Simyon264
+/Content.Server/Discord/ @dasprino007
+
+# meow meow meow AGHHAGGAUGUUGHGHGK
+/Content.*.Moonlight/ @dasprino007 @sheplyram
