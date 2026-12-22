@@ -14,5 +14,7 @@
     state: dangerous
   minSeverity: 0
   maxSeverity: 4
+  checkCanInteract: false
+  checkConsciousness: false
   name: alerts-shadekin-name
   description: alerts-shadekin-desc
