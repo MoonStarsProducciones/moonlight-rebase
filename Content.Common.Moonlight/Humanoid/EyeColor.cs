@@ -1,22 +1,19 @@
-using System;
-using Robust.Shared.Maths;
-
 namespace Content.Common.Moonlight.Humanoid;
 
 public static class EyeColor
 {
-    public const float ShadekinBrightness = 0.251f;
+    public const float MaxShadekinBrightness = 0.251f;
 
     public static bool IsValidForShadekin(Color color)
     {
         var hsv = Color.ToHsv(color);
-        return hsv.Z <= ShadekinBrightness;
+        return hsv.Z <= MaxShadekinBrightness;
     }
 
     public static Color EnsureValidForShadekin(Color color)
     {
         var hsv = Color.ToHsv(color);
-        hsv.Z = Math.Clamp(hsv.Z, 0, ShadekinBrightness);
+        hsv.Z = Math.Clamp(hsv.Z, 0, MaxShadekinBrightness);
         return Color.FromHsv(hsv);
     }
 
@@ -40,9 +37,6 @@ public static class EyeColor
     }
 }
 
-/// <summary>
-/// Method of eyes coloration used by the species.
-/// </summary>
 public enum EyeColorationMethod : byte
 {
     Default = 0,

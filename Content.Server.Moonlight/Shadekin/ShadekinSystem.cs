@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using Content.Server.Chat.Managers;
 using Content.Shared.Alert;
@@ -15,11 +13,8 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.NightVision;
-using Content.Shared.Overlays;
 using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
-using Robust.Shared.GameObjects;
-using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
@@ -37,12 +32,18 @@ public sealed partial class ShadekinSystem : EntitySystem
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
 
     public static readonly TimeSpan DarkHealInterval = TimeSpan.FromSeconds(0.5);
     public static readonly TimeSpan LowHealInterval = TimeSpan.FromSeconds(1);
     public static readonly TimeSpan DangerousDamageInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan DefaultLightExposureCooldown = TimeSpan.FromSeconds(1);
+    private const float LightLookupRange = 15f;
+
+    private readonly HashSet<Entity<PointLightComponent>> _lightLookupBuffer = [];
+    private readonly HashSet<Entity<ContainerManagerComponent>> _containerManagerLookupBuffer = [];
 
     [SubscribeLocalEvent]
     private void OnStartup(Entity<ShadekinComponent> ent, ref ComponentStartup args)
@@ -51,19 +52,16 @@ public sealed partial class ShadekinSystem : EntitySystem
         if (HasComp<PassiveDamageComponent>(ent))
             RemComp<PassiveDamageComponent>(ent);
 
-        ent.Comp.CurrentState = ShadekinState.Normal;
+        ent.Comp.CurrentLightExposureState = ShadekinLightExposureState.Normal;
 
         // Stagger initial timers so multiple Shadekin do not scan or apply effects on the same tick.
-        var updateCooldown = ent.Comp.UpdateCooldown > TimeSpan.Zero
-            ? ent.Comp.UpdateCooldown
-            : TimeSpan.FromSeconds(1);
-        ent.Comp.NextUpdate = _timing.CurTime + _random.Next(updateCooldown);
-        ent.Comp.NextEffect = _timing.CurTime + _random.Next(DarkHealInterval);
+        ent.Comp.NextLightExposureUpdate = _timing.CurTime + _random.Next(GetUpdateCooldown(ent.Comp));
+        ent.Comp.NextLightExposureStateEffect = _timing.CurTime + _random.Next(DarkHealInterval);
 
-        DirtyField(ent.Owner, ent.Comp, nameof(ShadekinComponent.CurrentState));
+        DirtyField(ent.Owner, ent.Comp, nameof(ShadekinComponent.CurrentLightExposureState));
 
         _nightVision.SetEnabled(ent.Owner, false);
-        _alerts.ShowAlert(ent.Owner, ent.Comp.ShadekinAlert, (short)ent.Comp.CurrentState);
+        _alerts.ShowAlert(ent.Owner, ent.Comp.ShadekinAlert, (short)ent.Comp.CurrentLightExposureState);
         _movementSpeed.RefreshMovementSpeedModifiers(ent.Owner);
     }
 
@@ -75,7 +73,7 @@ public sealed partial class ShadekinSystem : EntitySystem
 
         if (TryComp<ActorComponent>(ent.Owner, out var actor))
         {
-            var msg = Loc.GetString("shadekin-alert-" + (short)ent.Comp.CurrentState);
+            var msg = Loc.GetString("shadekin-alert-" + (short)ent.Comp.CurrentLightExposureState);
             _chatManager.ChatMessageToOne(ChatChannel.Notifications, msg, msg, EntityUid.Invalid, false, actor.PlayerSession.Channel);
         }
 
@@ -85,7 +83,7 @@ public sealed partial class ShadekinSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRefreshMovementSpeedModifiers(Entity<ShadekinComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
-        if (ent.Comp.CurrentState is ShadekinState.High or ShadekinState.Dangerous)
+        if (ent.Comp.CurrentLightExposureState is ShadekinLightExposureState.High or ShadekinLightExposureState.Dangerous)
             args.ModifySpeed(1f, 0.6f);
     }
 
@@ -97,16 +95,13 @@ public sealed partial class ShadekinSystem : EntitySystem
         var query = EntityQueryEnumerator<ShadekinComponent>();
         while (query.MoveNext(out var uid, out var component))
         {
-            if (curTime >= component.NextUpdate)
+            if (curTime >= component.NextLightExposureUpdate)
             {
-                var cooldown = component.UpdateCooldown > TimeSpan.Zero
-                    ? component.UpdateCooldown
-                    : TimeSpan.FromSeconds(1);
-                component.NextUpdate = curTime + cooldown;
+                component.NextLightExposureUpdate = curTime + GetUpdateCooldown(component);
 
-                var lightExposure = GetLightExposure(uid);
-                var newState = ResolveState(component.Thresholds, lightExposure);
-                if (newState != component.CurrentState)
+                var lightExposure = GetLightExposure((uid, component));
+                var newState = ResolveState(component.LightExposureThresholds, lightExposure);
+                if (newState != component.CurrentLightExposureState)
                     SetState(uid, component, newState, curTime);
             }
 
@@ -114,30 +109,37 @@ public sealed partial class ShadekinSystem : EntitySystem
         }
     }
 
-    private void SetState(EntityUid uid, ShadekinComponent component, ShadekinState newState, TimeSpan curTime)
+    private static TimeSpan GetUpdateCooldown(ShadekinComponent component)
     {
-        component.CurrentState = newState;
-        component.NextEffect = curTime;
-        DirtyField(uid, component, nameof(ShadekinComponent.CurrentState));
+        return component.UpdateLightExposureCooldown > TimeSpan.Zero
+            ? component.UpdateLightExposureCooldown
+            : DefaultLightExposureCooldown;
+    }
+
+    private void SetState(EntityUid uid, ShadekinComponent component, ShadekinLightExposureState newState, TimeSpan curTime)
+    {
+        component.CurrentLightExposureState = newState;
+        component.NextLightExposureStateEffect = curTime;
+        DirtyField(uid, component, nameof(ShadekinComponent.CurrentLightExposureState));
         _alerts.ShowAlert(uid, component.ShadekinAlert, (short)newState);
-        _nightVision.SetEnabled(uid, newState == ShadekinState.Dark);
+        _nightVision.SetEnabled(uid, newState == ShadekinLightExposureState.Dark);
         _movementSpeed.RefreshMovementSpeedModifiers(uid);
     }
 
     private void ApplyStateEffects(EntityUid uid, ShadekinComponent component, TimeSpan curTime)
     {
-        var interval = component.CurrentState switch
+        var interval = component.CurrentLightExposureState switch
         {
-            ShadekinState.Dark => DarkHealInterval,
-            ShadekinState.Low => LowHealInterval,
-            ShadekinState.Dangerous => DangerousDamageInterval,
+            ShadekinLightExposureState.Dark => DarkHealInterval,
+            ShadekinLightExposureState.Low => LowHealInterval,
+            ShadekinLightExposureState.Dangerous => DangerousDamageInterval,
             _ => TimeSpan.Zero,
         };
 
-        if (interval == TimeSpan.Zero || curTime < component.NextEffect)
+        if (interval == TimeSpan.Zero || curTime < component.NextLightExposureStateEffect)
             return;
 
-        component.NextEffect = curTime + interval;
+        component.NextLightExposureStateEffect = curTime + interval;
 
         if (!TryComp<DamageableComponent>(uid, out var damageable) ||
             !TryComp<MobStateComponent>(uid, out var mobState))
@@ -145,18 +147,18 @@ public sealed partial class ShadekinSystem : EntitySystem
             return;
         }
 
-        switch (component.CurrentState)
+        switch (component.CurrentLightExposureState)
         {
-            case ShadekinState.Dark:
-                // AllowRevives is false for Shadekin so healing a dead body does not bring it back.
+            case ShadekinLightExposureState.Dark:
+                // Dark regeneration also applies while Critical or Dead.
                 if (mobState.CurrentState is MobState.Alive or MobState.Critical or MobState.Dead)
                     _damageable.ChangeDamage((uid, damageable), CreateHealDamage(), true, false);
                 break;
-            case ShadekinState.Low:
+            case ShadekinLightExposureState.Low:
                 if (mobState.CurrentState == MobState.Alive)
                     _damageable.ChangeDamage((uid, damageable), CreateHealDamage(), true, false);
                 break;
-            case ShadekinState.Dangerous:
+            case ShadekinLightExposureState.Dangerous:
                 if (mobState.CurrentState is MobState.Alive or MobState.Critical or MobState.Dead)
                     _damageable.ChangeDamage((uid, damageable), CreateHeatDamage(), true, false);
                 break;
@@ -180,7 +182,7 @@ public sealed partial class ShadekinSystem : EntitySystem
         return damage;
     }
 
-    public static ShadekinState ResolveState(IReadOnlyDictionary<FixedPoint2, ShadekinState> thresholds, float lightExposure)
+    public static ShadekinLightExposureState ResolveState(IReadOnlyDictionary<FixedPoint2, ShadekinLightExposureState> thresholds, float lightExposure)
     {
         foreach (var (threshold, state) in thresholds.OrderByDescending(pair => pair.Key))
         {
@@ -188,59 +190,124 @@ public sealed partial class ShadekinSystem : EntitySystem
                 return state;
         }
 
-        return ShadekinState.Dark;
+        return ShadekinLightExposureState.Dark;
     }
 
-    public float GetLightExposure(EntityUid uid, bool uncapped = false)
+    public float GetLightExposure(Entity<ShadekinComponent?> ent)
     {
-        var cap = float.PositiveInfinity;
-        if (!uncapped &&
-            TryComp<ShadekinComponent>(uid, out var shadekin) &&
-            shadekin.Thresholds.Count > 0)
+        if (!Resolve(ent, ref ent.Comp, false))
+            return 0f;
+
+        return ScanLightExposure(ent.Owner, GetMaxThreshold(ent.Comp.LightExposureThresholds));
+    }
+
+    public float GetTotalLightExposure(EntityUid uid)
+    {
+        return ScanLightExposure(uid, float.PositiveInfinity);
+    }
+
+    private static float GetMaxThreshold(SortedDictionary<FixedPoint2, ShadekinLightExposureState> thresholds)
+    {
+        if (thresholds.Count == 0)
+            return float.PositiveInfinity;
+
+        var maxThreshold = thresholds.Keys.Max().Float();
+        return maxThreshold > 0f ? maxThreshold : float.PositiveInfinity;
+    }
+
+    private float ScanLightExposure(EntityUid uid, float cap)
+    {
+        var illumination = 0f;
+        var targetCoords = _transform.GetMapCoordinates(uid);
+
+        _lightLookupBuffer.Clear();
+        _lookup.GetEntitiesInRange(targetCoords, LightLookupRange, _lightLookupBuffer, LookupFlags.Uncontained);
+        foreach (var (lightUid, light) in _lightLookupBuffer)
         {
-            var maxThreshold = shadekin.Thresholds.Keys.Max().Float();
-            if (maxThreshold > 0f)
-                cap = maxThreshold;
+            if (AccumulateLight(uid, targetCoords, lightUid, light, cap, ref illumination))
+                return illumination;
         }
 
-        var illumination = 0f;
-        var ourCoords = _transform.GetMapCoordinates(uid);
-        var lightQuery = EntityQueryEnumerator<PointLightComponent>();
-        while (lightQuery.MoveNext(out var lightUid, out var light))
+        // Contained entities are not in the lookup broadphase, so scan nearby containers for held or stored lights.
+        _containerManagerLookupBuffer.Clear();
+        _lookup.GetEntitiesInRange(targetCoords, LightLookupRange, _containerManagerLookupBuffer, LookupFlags.Uncontained);
+        foreach (var entry in _containerManagerLookupBuffer)
         {
-            // Only isotropic point light attenuation are to be evaluated.
-            if (!light.Enabled || light.Radius < 1f || light.Energy <= 0f)
-                continue;
-
-            if (HasComp<DarkLightComponent>(lightUid))
-                continue;
-
-            if (IsLightOccludedByContainers(uid, lightUid))
-                continue;
-
-            var effectiveLight = GetEffectiveLightOwner(lightUid);
-            var lightCoords = _transform.GetMapCoordinates(effectiveLight);
-            if (lightCoords.MapId != ourCoords.MapId)
-                continue;
-
-            var distance = (ourCoords.Position - lightCoords.Position).Length();
-            if (distance >= light.Radius)
-                continue;
-
-            if (!_examine.InRangeUnOccluded(lightCoords, ourCoords, light.Radius, null))
-                continue;
-
-            var denominator = distance / light.Radius;
-            var attenuation = 1f - denominator * denominator;
-            if (attenuation <= 0f)
-                continue;
-
-            illumination += light.Energy * attenuation * attenuation;
-            if (illumination >= cap)
+            if (AccumulateContainedLights(uid, targetCoords, entry.Comp, cap, ref illumination))
                 return illumination;
         }
 
         return illumination;
+    }
+
+    private bool AccumulateContainedLights(
+        EntityUid target,
+        MapCoordinates targetCoords,
+        ContainerManagerComponent manager,
+        float cap,
+        ref float illumination)
+    {
+        foreach (var container in manager.Containers.Values)
+        {
+            // Opaque containers block their contents unless the Shadekin is inside the same container.
+            if (container.OccludesLight && !IsContainedIn(target, container))
+                continue;
+
+            foreach (var contained in container.ContainedEntities)
+            {
+                if (TryComp<PointLightComponent>(contained, out var light) &&
+                    AccumulateLight(target, targetCoords, contained, light, cap, ref illumination))
+                {
+                    return true;
+                }
+
+                if (TryComp<ContainerManagerComponent>(contained, out var nestedManager) &&
+                    AccumulateContainedLights(target, targetCoords, nestedManager, cap, ref illumination))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private bool AccumulateLight(
+        EntityUid target,
+        MapCoordinates targetCoords,
+        EntityUid lightUid,
+        PointLightComponent light,
+        float cap,
+        ref float illumination)
+    {
+        if (!light.Enabled || light.Radius < 1f || light.Energy <= 0f)
+            return false;
+
+        if (HasComp<DarkLightComponent>(lightUid))
+            return false;
+
+        var effectiveLight = GetEffectiveLightOwner(lightUid);
+        var lightCoords = _transform.GetMapCoordinates(effectiveLight);
+        if (lightCoords.MapId != targetCoords.MapId)
+            return false;
+
+        var distance = (targetCoords.Position - lightCoords.Position).Length();
+        if (distance >= light.Radius)
+            return false;
+
+        if (IsLightOccludedByContainers(target, lightUid))
+            return false;
+
+        if (!_examine.InRangeUnOccluded(lightCoords, targetCoords, light.Radius, null))
+            return false;
+
+        var denominator = distance / light.Radius;
+        var attenuation = 1f - denominator * denominator;
+        if (attenuation <= 0f)
+            return false;
+
+        illumination += light.Energy * attenuation * attenuation;
+        return illumination >= cap;
     }
 
     private EntityUid GetEffectiveLightOwner(EntityUid lightUid)
@@ -256,6 +323,25 @@ public sealed partial class ShadekinSystem : EntitySystem
         return current;
     }
 
+    private bool IsContainedIn(EntityUid entity, BaseContainer container)
+    {
+        var child = entity;
+        var parent = Transform(entity).ParentUid;
+        while (parent.IsValid())
+        {
+            if (_container.TryGetContainingContainer(parent, child, out var current) &&
+                ReferenceEquals(current, container))
+            {
+                return true;
+            }
+
+            child = parent;
+            parent = Transform(parent).ParentUid;
+        }
+
+        return false;
+    }
+
     private bool IsLightOccludedByContainers(EntityUid target, EntityUid light)
     {
         if (!_container.IsEntityOrParentInContainer(target) &&
@@ -264,27 +350,82 @@ public sealed partial class ShadekinSystem : EntitySystem
             return false;
         }
 
-        var targetChain = _container.GetContainingContainers((target, Transform(target))).ToList();
-        var lightChain = _container.GetContainingContainers((light, Transform(light))).ToList();
+        var targetNode = target;
+        var lightNode = light;
+        var targetDepth = GetTransformDepth(target);
+        var lightDepth = GetTransformDepth(light);
 
-        foreach (var container in lightChain)
+        while (targetDepth > lightDepth)
         {
-            if (targetChain.Contains(container))
-                break;
-
-            if (container.OccludesLight)
+            if (StepOccludes(targetNode, out targetNode))
                 return true;
+
+            targetDepth--;
         }
 
-        foreach (var container in targetChain)
+        while (lightDepth > targetDepth)
         {
-            if (lightChain.Contains(container))
+            if (StepOccludes(lightNode, out lightNode))
+                return true;
+
+            lightDepth--;
+        }
+
+        while (targetNode != lightNode)
+        {
+            var targetParent = Transform(targetNode).ParentUid;
+            var lightParent = Transform(lightNode).ParentUid;
+
+            var targetInContainer = TryGetStepContainer(targetParent, targetNode, out var targetContainer);
+            var lightInContainer = TryGetStepContainer(lightParent, lightNode, out var lightContainer);
+
+            // Sharing a container means all outer containers are shared and cannot sit between the two entities.
+            if (!(targetInContainer && lightInContainer && ReferenceEquals(targetContainer, lightContainer)))
+            {
+                if (targetInContainer && targetContainer!.OccludesLight)
+                    return true;
+
+                if (lightInContainer && lightContainer!.OccludesLight)
+                    return true;
+            }
+
+            if (!targetParent.IsValid() || !lightParent.IsValid())
                 break;
 
-            if (container.OccludesLight)
-                return true;
+            targetNode = targetParent;
+            lightNode = lightParent;
         }
 
         return false;
+    }
+
+    private int GetTransformDepth(EntityUid uid)
+    {
+        var depth = 0;
+        var parent = Transform(uid).ParentUid;
+        while (parent.IsValid())
+        {
+            depth++;
+            parent = Transform(parent).ParentUid;
+        }
+
+        return depth;
+    }
+
+    private bool StepOccludes(EntityUid node, out EntityUid parent)
+    {
+        parent = Transform(node).ParentUid;
+        return TryGetStepContainer(parent, node, out var container) && container!.OccludesLight;
+    }
+
+    private bool TryGetStepContainer(EntityUid parent, EntityUid child, out BaseContainer? container)
+    {
+        if (!parent.IsValid())
+        {
+            container = null;
+            return false;
+        }
+
+        return _container.TryGetContainingContainer(parent, child, out container);
     }
 }

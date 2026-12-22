@@ -1,14 +1,13 @@
-using System;
-using System.Collections.Generic;
 using Content.Shared.Alert;
 using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared.Moonlight.Shadekin;
 
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentPause]
 [AutoGenerateComponentState(raiseAfterAutoHandleState: true, fieldDeltas: true)]
 public sealed partial class ShadekinComponent : Component
 {
@@ -16,23 +15,27 @@ public sealed partial class ShadekinComponent : Component
     public ProtoId<AlertPrototype> ShadekinAlert = "Shadekin";
 
     [ViewVariables(VVAccess.ReadOnly), AutoNetworkedField]
-    public ShadekinState CurrentState = ShadekinState.Normal;
+    public ShadekinLightExposureState CurrentLightExposureState = ShadekinLightExposureState.Normal;
 
     [ViewVariables(VVAccess.ReadOnly), DataField(required: true)]
-    public SortedDictionary<FixedPoint2, ShadekinState> Thresholds = [];
+    public SortedDictionary<FixedPoint2, ShadekinLightExposureState> LightExposureThresholds = [];
 
     [DataField]
-    public TimeSpan UpdateCooldown = TimeSpan.FromSeconds(1);
+    public TimeSpan UpdateLightExposureCooldown = TimeSpan.FromSeconds(1);
 
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    [AutoPausedField]
     [ViewVariables(VVAccess.ReadOnly)]
-    public TimeSpan NextUpdate;
+    public TimeSpan NextLightExposureUpdate;
 
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    [AutoPausedField]
     [ViewVariables(VVAccess.ReadOnly)]
-    public TimeSpan NextEffect;
+    public TimeSpan NextLightExposureStateEffect;
 }
 
 [Serializable, NetSerializable]
-public enum ShadekinState : byte
+public enum ShadekinLightExposureState : byte
 {
     Dark = 0,
     Low = 1,

@@ -133,7 +133,7 @@
     relayOverlay: false
     lightingColor: '#FFFFFF33'
   - type: Shadekin
-    thresholds:
+    lightExposureThresholds:
       0.8: Low
       5: Normal
       10: High
