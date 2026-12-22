@@ -22,3 +22,4 @@
   - type: Damageable
   - type: Injurable
     damageContainer: ShadowHaze
+  - type: DarkLight # Moonlight

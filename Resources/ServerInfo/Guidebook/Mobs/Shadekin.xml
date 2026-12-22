@@ -1,0 +1,51 @@
+<Document>
+  # Shadekin
+
+  <Box>
+    <GuideEntityEmbed Entity="MobShadekin" Caption=""/>
+  </Box>
+
+  Shadekin are a species that originally dwell in another dimension called "The Dark".
+  Most Shadekin employed by or under contract with NanoTrasen are afflicted with a condition they call "Black-eye", or as the Shadekin themselves refer to it, being "Burnt".
+  This affliction is said to prevent them from returning to "The Dark".
+
+  ## Racial Features
+
+  - They breathe nitrogen instead of oxygen (though inhaling oxygen has no ill effect on them). They exhale nitrous oxide and are unaffected by inhaling it.
+  - Receive [color=#ffa500]20% more heat damage[/color], [color=#ffa500]25% more shock damage[/color], and [color=#1e90ff]25% less cold damage[/color].
+  - Receive [color=#1e90ff]75% less cellular damage[/color].
+  - Receive [color=#ffa500]35% more bloodloss damage[/color].
+  - Receive [color=#ffa500]30% more radiation damage[/color].
+  - Deal [color=red]5[/color] slashing damage with claws.
+
+  ## Light Exposure
+
+  Shadekin vision and regeneration react strongly to the light levels around them.
+
+  [color=yellow]Light Exposure: Dark[/color] (less than 0.8)
+  - Night vision.
+  - Regenerates 0.05 blunt, piercing, and slashing damage and 0.07 heat damage every 0.5 seconds while alive, critical, or dead. This does not revive the dead.
+
+  [color=yellow]Light Exposure: Low[/color] (0.8 to 5)
+  - Regenerates the same damage every 1 second while alive only.
+  - Night vision is disabled.
+
+  [color=yellow]Light Exposure: Annoying[/color] (5 to 10)
+  - No regeneration or damage.
+  - Night vision is disabled.
+
+  [color=yellow]Light Exposure: High[/color] (10 to 15)
+  - Movement is slowed: sprint speed is reduced to 60%.
+  - No regeneration.
+  - Night vision is disabled.
+
+  [color=yellow]Light Exposure:[/color] [color=red]EXTREME[/color] (15 or more)
+  - Movement is slowed: sprint speed is reduced to 60%.
+  - Takes [color=red]1[/color] heat damage every second while alive, critical, or dead.
+
+  ## Age & Names
+
+  Shadekin age very slowly. They mature and become eligible for employment at 18, appear young until about 30, middle-aged until about 250, and elderly from 250 to 300.
+  Names are significant to Shadekin and often act as titles chosen from qualities, passions, or ideas they value. Some eventually choose a new title for themselves, a decision not taken lightly.
+
+</Document>
