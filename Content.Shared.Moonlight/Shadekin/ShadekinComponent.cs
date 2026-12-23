@@ -20,14 +20,6 @@ public sealed partial class ShadekinComponent : Component
     [ViewVariables(VVAccess.ReadOnly), DataField(required: true)]
     public SortedDictionary<FixedPoint2, ShadekinLightExposureState> LightExposureThresholds = [];
 
-    [DataField]
-    public TimeSpan UpdateLightExposureCooldown = TimeSpan.FromSeconds(1);
-
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
-    [AutoPausedField]
-    [ViewVariables(VVAccess.ReadOnly)]
-    public TimeSpan NextLightExposureUpdate;
-
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
     [AutoPausedField]
     [ViewVariables(VVAccess.ReadOnly)]

@@ -132,6 +132,7 @@
     prioritized: false
     relayOverlay: false
     lightingColor: '#FFFFFF33'
+  - type: LightExposure
   - type: Shadekin
     lightExposureThresholds:
       0.8: Low
