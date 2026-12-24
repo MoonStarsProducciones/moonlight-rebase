@@ -1,0 +1,23 @@
+- type: species
+  id: Shadekin
+  name: species-name-shadekin
+  roundStart: true
+  prototype: MobShadekin
+  dollPrototype: AppearanceShadekin
+  defaultSkinTone: "#ffffff"
+  skinColoration: Hues
+  eyeColoration: Shadekin
+  maleFirstNames: names_shadekin
+  femaleFirstNames: names_shadekin
+  naming: First
+  minAge: 18
+  maxAge: 300
+  youngAge: 30
+  oldAge: 250
+  defaultSoundsBySex:
+  - MaleShadekin
+  - FemaleShadekin
+  - MaleShadekin
+  voices:
+  - MaleShadekin
+  - FemaleShadekin
