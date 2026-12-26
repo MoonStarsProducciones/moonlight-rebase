@@ -118,6 +118,9 @@
   id: MobReptilian
   name: Urist McScales
   components:
+  - type: LanguageSpeaker
+    speaks: [ TauCetiBasic, Draconic ]
+    understands: [ TauCetiBasic, Draconic ]
   - type: Puller
     needsHands: false
   - type: Butcherable

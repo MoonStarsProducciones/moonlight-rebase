@@ -163,6 +163,9 @@
   id: MobVox
   name: Urist McVox
   components:
+  - type: LanguageSpeaker
+    speaks: [ TauCetiBasic, VoxPidgin ]
+    understands: [ TauCetiBasic, VoxPidgin ]
   - type: Damageable
     damageModifierSet: Vox
   - type: Speech

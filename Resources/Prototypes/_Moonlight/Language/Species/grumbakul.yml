@@ -1,0 +1,10 @@
+# Strike the earth!
+- type: language
+  id: Grumbakul
+  isVisibleLanguage: true
+  chatPrefix: gmb
+  speech:
+    color: "#dfc68c"
+    fontId: MonasteryRaid
+  obfuscation:
+    !type:RandomObfuscation

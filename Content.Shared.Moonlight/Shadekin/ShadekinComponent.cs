@@ -28,15 +28,3 @@ public sealed partial class ShadekinComponent : Component
     [ViewVariables(VVAccess.ReadOnly)]
     public TimeSpan NextLightExposureStateEffect;
 }
-
-[Serializable, NetSerializable]
-public enum ShadekinLightExposureState : byte
-{
-    Dark = 0,
-    Low = 1,
-    Normal = 2,
-    High = 3,
-    Dangerous = 4,
-}
-
-public sealed partial class ShadekinAlertEvent : BaseAlertEvent;

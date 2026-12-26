@@ -109,6 +109,9 @@
     emoteSounds: MaleShadekin
   - type: Speech
     allowedEmotes: [ "Mar", "Wurble", "Hiss", "Growl" ]
+  - type: LanguageSpeaker
+    speaks: [ TauCetiBasic, Marish ]
+    understands: [ TauCetiBasic, Marish ]
   - type: TypingIndicator
     proto: alien
   - type: MeleeWeapon
@@ -135,7 +138,6 @@
     prioritized: false
     relayOverlay: false
     lightingColor: '#FFFFFF33'
-  - type: LightExposure
   - type: Shadekin
     lightExposureThresholds:
       0.8: Low

@@ -74,6 +74,9 @@
   id: MobArachnid
   name: Urist McWebs
   components:
+  - type: LanguageSpeaker
+    speaks: [ TauCetiBasic, Chittin ]
+    understands: [ TauCetiBasic, Chittin ]
   - type: Respirator
     damage:
       types:

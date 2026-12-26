@@ -1,0 +1,3 @@
+- type: language
+  id: TauCetiBasic
+  obfuscation: !type:NoObfuscation

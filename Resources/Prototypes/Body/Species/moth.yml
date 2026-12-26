@@ -140,6 +140,9 @@
   id: MobMoth
   name: Urist McFluff
   components:
+  - type: LanguageSpeaker
+    speaks: [ TauCetiBasic, Moffic ]
+    understands: [ TauCetiBasic, Moffic ]
   - type: Damageable
     damageModifierSet: Moth
   - type: ZombieAccentOverride

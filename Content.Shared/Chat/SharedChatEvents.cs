@@ -61,6 +61,7 @@ public sealed class EntitySpokeEvent : EntityEventArgs
     public readonly EntityUid Source;
     public readonly string Message;
     public readonly string? ObfuscatedMessage; // not null if this was a whisper
+    public readonly string? LanguageObfuscatedMessage;
 
     /// <summary>
     /// If the entity was trying to speak into a radio, this was the channel they were trying to access. If a radio
@@ -68,12 +69,30 @@ public sealed class EntitySpokeEvent : EntityEventArgs
     /// </summary>
     public RadioChannelPrototype? Channel;
 
+    /// <summary>
+    /// Language prototype ID used for this message, if any. It is kept as a string because shared chat code
+    /// cannot reference the Moonlight language assembly directly (sadly).
+    /// </summary>
+    public string? LanguageId;
+
     public EntitySpokeEvent(EntityUid source, string message, RadioChannelPrototype? channel, string? obfuscatedMessage)
+        : this(source, message, channel, obfuscatedMessage, null)
+    {
+    }
+
+    public EntitySpokeEvent(EntityUid source, string message, RadioChannelPrototype? channel, string? obfuscatedMessage, string? languageId)
+        : this(source, message, channel, obfuscatedMessage, languageId, null)
+    {
+    }
+
+    public EntitySpokeEvent(EntityUid source, string message, RadioChannelPrototype? channel, string? obfuscatedMessage, string? languageId, string? languageObfuscatedMessage)
     {
         Source = source;
         Message = message;
         Channel = channel;
         ObfuscatedMessage = obfuscatedMessage;
+        LanguageId = languageId;
+        LanguageObfuscatedMessage = languageObfuscatedMessage;
     }
 }
 

@@ -1,0 +1,53 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls;assembly=Content.Client"
+               Title="{Loc 'language-menu-window-title'}"
+               SetSize="340 340"
+               MinSize="280 240">
+    <TabContainer Name="MasterTabContainer"
+                  Access="Public">
+        <BoxContainer Orientation="Vertical"
+                      SeparationOverride="4"
+                      MinWidth="150">
+            <PanelContainer StyleClasses="PdaBorderRect">
+                <Label Name="CurrentLanguageLabel"
+                       Access="Public"
+                       Text="{Loc 'language-menu-current'}"
+                       HorizontalExpand="True"
+                       Margin="6 4 6 4"/>
+            </PanelContainer>
+
+            <controls:Separator Orientation="Horizontal"/>
+
+            <ScrollContainer Name="SpokenScroll"
+                             Access="Public"
+                             HorizontalExpand="True"
+                             VerticalExpand="True"
+                             HScrollEnabled="False"
+                             VScrollEnabled="True"
+                             MinHeight="50">
+                <BoxContainer Name="SpokenList"
+                              Access="Public"
+                              HorizontalExpand="True"
+                              SeparationOverride="2"
+                              Orientation="Vertical"/>
+            </ScrollContainer>
+        </BoxContainer>
+        <BoxContainer Orientation="Vertical"
+                      SeparationOverride="4"
+                      MinWidth="150">
+            <ScrollContainer Name="UnderstoodScroll"
+                             Access="Public"
+                             HorizontalExpand="True"
+                             VerticalExpand="True"
+                             HScrollEnabled="False"
+                             VScrollEnabled="True"
+                             MinHeight="50">
+                <BoxContainer Name="UnderstoodList"
+                              Access="Public"
+                              HorizontalExpand="True"
+                              SeparationOverride="2"
+                              Orientation="Vertical"/>
+            </ScrollContainer>
+        </BoxContainer>
+    </TabContainer>
+</DefaultWindow>

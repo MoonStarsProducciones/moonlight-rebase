@@ -72,6 +72,9 @@
   id: MobDiona
   name: Urist McPlants
   components:
+  - type: LanguageSpeaker
+    speaks: [ TauCetiBasic, Sylvan ]
+    understands: [ TauCetiBasic, Sylvan ]
   - type: Respirator
     damage:
       types:

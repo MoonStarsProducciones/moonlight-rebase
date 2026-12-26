@@ -16,9 +16,10 @@ public abstract partial class SharedRadioSystem : EntitySystem
         string message,
         ProtoId<RadioChannelPrototype> channel,
         EntityUid radioSource,
-        bool escapeMarkup = true)
+        bool escapeMarkup = true,
+        string? languageId = null)
     {
-        SendRadioMessage(messageSource, message, ProtoMan.Index(channel), radioSource, escapeMarkup: escapeMarkup);
+        SendRadioMessage(messageSource, message, ProtoMan.Index(channel), radioSource, escapeMarkup: escapeMarkup, languageId: languageId);
     }
 
     /// <summary>
@@ -29,12 +30,14 @@ public abstract partial class SharedRadioSystem : EntitySystem
     /// <param name="channel">Radio channel to send the message on.</param>
     /// <param name="radioSource">Entity transmitting the message.</param>
     /// <param name="escapeMarkup">Whether markup in the message should be escaped.</param>
+    /// <param name="languageId">Optional language prototype ID used for the message.</param>
     [PublicAPI]
     public virtual void SendRadioMessage(EntityUid messageSource,
         string message,
         RadioChannelPrototype channel,
         EntityUid radioSource,
-        bool escapeMarkup = true)
+        bool escapeMarkup = true,
+        string? languageId = null)
     {
 
     }

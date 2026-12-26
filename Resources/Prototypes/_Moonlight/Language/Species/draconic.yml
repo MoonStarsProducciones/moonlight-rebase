@@ -1,0 +1,9 @@
+- type: language
+  id: Draconic
+  isVisibleLanguage: true
+  chatPrefix: drc
+  speech:
+    color: "#2aca2add"
+    fontId: Draconic
+  obfuscation:
+    !type:RandomObfuscation
