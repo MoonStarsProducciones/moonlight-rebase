@@ -27,7 +27,8 @@ public sealed class SandboxTest
             ContentAssemblies = new[]
             {
                 typeof(Shared.Entry.EntryPoint).Assembly,
-                typeof(Client.Entry.EntryPoint).Assembly
+                typeof(Client.Entry.EntryPoint).Assembly,
+                typeof(Client.Moonlight.Entry.EntryPoint).Assembly
             },
             Options = new GameControllerOptions { LoadConfigAndUserData = false }
         };

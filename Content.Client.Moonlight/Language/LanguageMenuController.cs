@@ -9,7 +9,7 @@ using static Robust.Client.UserInterface.Controls.BaseButton;
 
 namespace Content.Client.Moonlight.Language;
 
-public sealed class LanguageMenuController : ILanguageMenuController
+public sealed partial class LanguageMenuController : ILanguageMenuController
 {
     [Dependency] private IUserInterfaceManager _uiManager = default!;
 
