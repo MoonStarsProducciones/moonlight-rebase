@@ -12,7 +12,6 @@ public sealed partial class ContentLocalizationManager
 
         _loc.LoadCulture(culture);
 
-        //TODO: Change some methods to portuguese
         _loc.AddFunction(culture, "PRESSURE", FormatPressure);
         _loc.AddFunction(culture, "POWERWATTS", FormatPowerWatts);
         _loc.AddFunction(culture, "POWERJOULES", FormatPowerJoules);
@@ -23,5 +22,11 @@ public sealed partial class ContentLocalizationManager
         _loc.AddFunction(culture, "NATURALFIXED", FormatNaturalFixed);
         _loc.AddFunction(culture, "NATURALPERCENT", FormatNaturalPercent);
         _loc.AddFunction(culture, "PLAYTIME", FormatPlaytime);
+
+        // TODO: Change this methods to portuguese
+        _loc.AddFunction(culture, "MAKEPLURAL", FormatMakePlural);
+        _loc.AddFunction(culture, "MANY", FormatMany);
     }
+
+
 }
