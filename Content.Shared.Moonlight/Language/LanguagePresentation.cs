@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 using Content.Shared.Moonlight.Language.Systems;
 using Content.Shared.Speech;
 using Robust.Shared.Random;

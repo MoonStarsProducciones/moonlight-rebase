@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+
 chat-language-Marish-name = Marish
 chat-language-TauCetiBasic-name = Tau Ceti Basic
 chat-language-VoxPidgin-name = Vox-Pidgin

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: LicenseRef-Starlight
+# Ported from: https://github.com/ss14Starlight/space-station-14/blob/3aa7ad674373477dd8893dc844362a1759a99676/Resources/Locale/en-US/_Starlight/Language/languages.ftl
+
 language-Marish-name = Marish
 language-Marish-description = Where shadekin have a language rooted in empathy, there are still subtle tones and syllables that are as delicate as the emotions that shadekin normally communicate with.
 language-TauCetiBasic-name = Tau Ceti Basic

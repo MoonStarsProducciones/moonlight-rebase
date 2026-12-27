@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 using Content.Shared.Moonlight.Language.Obfuscation;
 using Robust.Shared.Prototypes;
 

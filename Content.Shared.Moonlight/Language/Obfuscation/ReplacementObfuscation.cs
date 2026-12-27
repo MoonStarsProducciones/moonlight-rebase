@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 using System.Text;
 using Content.Common.Moonlight.Random;
 using Content.Shared.Moonlight.Language.Systems;

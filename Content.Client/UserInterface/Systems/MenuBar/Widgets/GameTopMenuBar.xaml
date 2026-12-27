@@ -76,7 +76,7 @@
     <ui:MenuButton
         Name="LanguageButton"
         Access="Public"
-        Icon="{xe:Tex '/Textures/_Starlight/Interface/language.png'}"
+        Icon="{xe:Tex '/Textures/_Moonlight/Interface/language.png'}"
         ToolTip="{Loc 'language-menu-open-tooltip'}"
         BoundKey="{x:Static is:ContentKeyFunctions.OpenLanguageMenu}"
         MinSize="42 64"

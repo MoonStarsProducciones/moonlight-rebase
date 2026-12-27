@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 namespace Content.Common.Moonlight.Humanoid;
 
 public enum EyeColorationMethod : byte

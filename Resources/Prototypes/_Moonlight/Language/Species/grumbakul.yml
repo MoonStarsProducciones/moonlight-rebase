@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: LicenseRef-Starlight
+# Ported from: https://github.com/ss14Starlight/space-station-14/blob/3aa7ad674373477dd8893dc844362a1759a99676/Resources/Prototypes/_Starlight/Language/Species/grumbakul.yml
+
 # Strike the earth!
 - type: language
   id: Grumbakul
