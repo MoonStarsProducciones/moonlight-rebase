@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 global using System;
 global using System.Collections.Generic;
 global using Robust.Shared.Log;

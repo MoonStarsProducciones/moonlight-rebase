@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Global usings for Content.Shared.Moonlight
 
 global using System;
