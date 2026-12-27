@@ -1,6 +1,6 @@
 main-menu-invalid-username-with-reason = Nome de usuário invalido:
                                          {$invalidReason}
-main-menu-invalid-username = Nome de usuario invalido
+main-menu-invalid-username = Nome de usuario inválido
 main-menu-failed-to-connect = Falha ao conectar:
                               {$reason}
 main-menu-username-label = Usuario:
