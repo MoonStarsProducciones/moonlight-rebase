@@ -39,9 +39,3 @@ public static class EyeColor
         };
     }
 }
-
-public enum EyeColorationMethod : byte
-{
-    Default = 0,
-    Shadekin = 1,
-}

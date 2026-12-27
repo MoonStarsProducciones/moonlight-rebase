@@ -11,6 +11,8 @@ using Content.Shared.Examine;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Moonlight.Language;
+using Content.Shared.Moonlight.Language.Systems;
 using Content.Shared.Players.RateLimiting;
 using Content.Shared.Speech.EntitySystems;
 using Robust.Server.Player;
@@ -130,9 +132,10 @@ public sealed partial class ChatSystem : SharedChatSystem
         ICommonSession? player = null,
         string? nameOverride = null,
         bool checkRadioPrefix = true,
-        bool ignoreActionBlocker = false)
+        bool ignoreActionBlocker = false,
+        string? languageId = null)
     {
-        TrySendInGameICMessage(source, message, desiredType, hideChat ? ChatTransmitRange.HideChat : ChatTransmitRange.Normal, hideLog, shell, player, nameOverride, checkRadioPrefix, ignoreActionBlocker);
+        TrySendInGameICMessage(source, message, desiredType, hideChat ? ChatTransmitRange.HideChat : ChatTransmitRange.Normal, hideLog, shell, player, nameOverride, checkRadioPrefix, ignoreActionBlocker, languageId);
     }
 
     /// <inheritdoc />
@@ -146,7 +149,8 @@ public sealed partial class ChatSystem : SharedChatSystem
         ICommonSession? player = null,
         string? nameOverride = null,
         bool checkRadioPrefix = true,
-        bool ignoreActionBlocker = false
+        bool ignoreActionBlocker = false,
+        string? languageId = null
         )
     {
         if (HasComp<GhostComponent>(source))
@@ -190,6 +194,19 @@ public sealed partial class ChatSystem : SharedChatSystem
             message = message[1..];
         }
 
+        LanguagePrototype? languageOverride = null;
+        if (!string.IsNullOrEmpty(languageId) && _language.TryGetLanguage(languageId, out var requestedLanguage))
+            languageOverride = requestedLanguage;
+
+        if (string.IsNullOrEmpty(languageId) &&
+            desiredType is InGameICChatType.Speak or InGameICChatType.Whisper &&
+            message.StartsWith(LanguageSystem.ChatPrefixChar))
+        {
+            var prefixLanguage = _language.GetLanguageFromPrefix(source, ref message, out var parsedPrefix, modifyText: true);
+            if (parsedPrefix)
+                languageOverride = prefixLanguage;
+        }
+
         bool shouldCapitalize = (desiredType != InGameICChatType.Emote);
         bool shouldPunctuate = _configurationManager.GetCVar(CCVars.ChatPunctuation);
         // Capitalizing the word I only happens in English, so we check language here
@@ -213,7 +230,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         {
             if (TryProcessRadioMessage(source, message, out var modMessage, out var channel))
             {
-                SendEntityWhisper(source, modMessage, range, channel, nameOverride, hideLog, ignoreActionBlocker);
+                SendEntityWhisper(source, modMessage, range, channel, nameOverride, hideLog, ignoreActionBlocker, languageOverride);
                 return;
             }
         }
@@ -222,10 +239,10 @@ public sealed partial class ChatSystem : SharedChatSystem
         switch (desiredType)
         {
             case InGameICChatType.Speak:
-                SendEntitySpeak(source, message, range, nameOverride, hideLog, ignoreActionBlocker);
+                SendEntitySpeak(source, message, range, nameOverride, hideLog, ignoreActionBlocker, languageOverride);
                 break;
             case InGameICChatType.Whisper:
-                SendEntityWhisper(source, message, range, null, nameOverride, hideLog, ignoreActionBlocker);
+                SendEntityWhisper(source, message, range, null, nameOverride, hideLog, ignoreActionBlocker, languageOverride);
                 break;
             case InGameICChatType.Emote:
                 SendEntityEmote(source, message, range, nameOverride, hideLog: hideLog, ignoreActionBlocker: ignoreActionBlocker);

@@ -7,6 +7,7 @@ using Content.Shared.Animals.Components;
 using Content.Shared.Animals.Systems;
 using Content.Shared.Database;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Moonlight.Language.Systems;
 using Content.Shared.Radio;
 using Content.Shared.Speech;
 using Content.Shared.Speech.Components;
@@ -31,6 +32,7 @@ public sealed partial class ParrotMemorySystem : SharedParrotMemorySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private MindSystem _mind = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private LanguageSystem _language = default!;
 
     public override void Initialize()
     {
@@ -60,16 +62,22 @@ public sealed partial class ParrotMemorySystem : SharedParrotMemorySystem
 
     private void OnListen(Entity<ParrotListenerComponent> entity, ref ListenEvent args)
     {
+        var message = _language.CanUnderstand(entity.Owner, args.LanguageId)
+            ? args.Message
+            : args.LanguageObfuscatedMessage ?? args.Message;
 
-        TryLearn(entity.Owner, args.Message, args.Source);
+        TryLearn(entity.Owner, message, args.Source);
     }
 
     private void OnHeadsetReceive(Entity<ParrotListenerComponent> entity, ref HeadsetRadioReceiveRelayEvent args)
     {
-        var message = args.RelayedEvent.Message;
-        var source = args.RelayedEvent.MessageSource;
+        var relay = args.RelayedEvent;
+        var message = relay.Message;
 
-        TryLearn(entity.Owner, message, source);
+        if (relay.LanguageId is { } languageId && !_language.CanUnderstand(entity.Owner, languageId))
+            message = relay.ObfuscatedChatMsg?.Message.Message ?? message;
+
+        TryLearn(entity.Owner, message, relay.MessageSource);
     }
 
     /// <summary>

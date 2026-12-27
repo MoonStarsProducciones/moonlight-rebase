@@ -82,6 +82,9 @@
   id: MobSlimePerson
   name: Urist McWobble
   components:
+  - type: LanguageSpeaker
+    speaks: [ TauCetiBasic, Bubblish ]
+    understands: [ TauCetiBasic, Bubblish ]
   - type: Storage
     clickInsert: false
     grid:

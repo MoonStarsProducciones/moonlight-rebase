@@ -10,6 +10,8 @@
       "paths": [
         "Content.Server.Moonlight/Shadekin/ShadekinSystem.cs",
         "Content.Shared.Moonlight/Shadekin/ShadekinComponent.cs",
+        "Content.Shared.Moonlight/Shadekin/ShadekinAlertEvent.cs",
+        "Content.Shared.Moonlight/Shadekin/ShadekinLightExposureState.cs",
         "Content.Shared.Moonlight/LightDetection/DarkLightComponent.cs",
         "Content.Shared/Humanoid/Prototypes/SpeciesPrototype.Moonlight.cs"
       ],
@@ -31,9 +33,27 @@
         "Resources/Locale/en-US/_Moonlight/datasets/names/shadekin.ftl",
         "Resources/Locale/en-US/_Moonlight/markings/shadekin.ftl",
         "Resources/Locale/en-US/_Moonlight/species/shadekin.ftl",
-        "Resources/ServerInfo/_Moonlight/Guidebook/Mobs/Shadekin.xml"
+        "Resources/ServerInfo/_Moonlight/Guidebook/Mobs/Shadekin.xml",
+        "Resources/Prototypes/_Moonlight/Language/Species/bubblish.yml",
+        "Resources/Prototypes/_Moonlight/Language/Species/canilunzt.yml",
+        "Resources/Prototypes/_Moonlight/Language/Species/chittin.yml",
+        "Resources/Prototypes/_Moonlight/Language/Species/draconic.yml",
+        "Resources/Prototypes/_Moonlight/Language/Species/grumbakul.yml",
+        "Resources/Prototypes/_Moonlight/Language/Species/marish.yml",
+        "Resources/Prototypes/_Moonlight/Language/Species/moffic.yml",
+        "Resources/Prototypes/_Moonlight/Language/Species/sylvan.yml",
+        "Resources/Prototypes/_Moonlight/Language/Species/voxpidgin.yml",
+        "Resources/Prototypes/_Moonlight/fonts.yml",
+        "Resources/Locale/en-US/_Moonlight/Language/languages.ftl"
       ],
       "license": "LicenseRef-Starlight"
+    },
+    {
+      "paths": [
+        "Resources/Prototypes/_Moonlight/Language/Standard/taucetibasic.yml",
+        "Resources/Locale/en-US/_Moonlight/chat/chat-manager-language.ftl"
+      ],
+      "license": "MIT"
     },
     {
       "paths": [

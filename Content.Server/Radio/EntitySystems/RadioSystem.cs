@@ -3,6 +3,8 @@ using Content.Server.Chat.Systems;
 using Content.Server.Power.Components;
 using Content.Shared.Chat;
 using Content.Shared.Database;
+using Content.Shared.Moonlight.Language;
+using Content.Shared.Moonlight.Language.Systems;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Content.Shared.Radio.EntitySystems;
@@ -24,6 +26,7 @@ public sealed partial class RadioSystem : SharedRadioSystem
     [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private LanguageSystem _language = default!;
     [Dependency] private EntityQuery<TelecomExemptComponent> _exemptQuery = default!;
 
     // set used to prevent radio feedback loops.
@@ -40,7 +43,7 @@ public sealed partial class RadioSystem : SharedRadioSystem
     {
         if (args.Channel != null && component.Channels.Contains(args.Channel.ID))
         {
-            SendRadioMessage(uid, args.Message, args.Channel, uid);
+            SendRadioMessage(uid, args.Message, args.Channel, uid, languageId: args.LanguageId);
             args.Channel = null; // prevent duplicate messages from other listeners.
         }
     }
@@ -48,11 +51,21 @@ public sealed partial class RadioSystem : SharedRadioSystem
     private void OnIntrinsicReceive(EntityUid uid, IntrinsicRadioReceiverComponent component, ref RadioReceiveEvent args)
     {
         if (TryComp(uid, out ActorComponent? actor))
-            _netMan.ServerSendMessage(args.ChatMsg, actor.PlayerSession.Channel);
+        {
+            var msg = args.ChatMsg;
+            if (args.LanguageId is { } languageId &&
+                args.ObfuscatedChatMsg is { } obfuscated &&
+                !_language.CanUnderstand(uid, languageId))
+            {
+                msg = obfuscated;
+            }
+
+            _netMan.ServerSendMessage(msg, actor.PlayerSession.Channel);
+        }
     }
 
     /// <inheritdoc/>
-    public override void SendRadioMessage(EntityUid messageSource, string message, RadioChannelPrototype channel, EntityUid radioSource, bool escapeMarkup = true)
+    public override void SendRadioMessage(EntityUid messageSource, string message, RadioChannelPrototype channel, EntityUid radioSource, bool escapeMarkup = true, string? languageId = null)
     {
         // TODO if radios ever garble / modify messages, feedback-prevention needs to be handled better than this.
         if (!_messages.Add(message))
@@ -64,24 +77,23 @@ public sealed partial class RadioSystem : SharedRadioSystem
         var name = evt.VoiceName;
         name = _chat.ChatNameLinks ? $"[textlink=\"{FormattedMessage.EscapeStringParameter(name)}\" entity=\"{GetNetEntity(messageSource)}\" color=\"{channel.Color.ToHex()}\"]" : FormattedMessage.EscapeText(name);
 
-        SpeechVerbPrototype speech;
-        if (evt.SpeechVerb != null && ProtoMan.Resolve(evt.SpeechVerb, out var evntProto))
-            speech = evntProto;
-        else
-            speech = _chat.GetSpeechVerb(messageSource, message);
+        var speech = evt.SpeechVerb != null && ProtoMan.Resolve(evt.SpeechVerb, out var evntProto)
+            ? evntProto
+            : _chat.GetSpeechVerb(messageSource, message);
+
+        var language = languageId != null && _language.TryGetLanguage(languageId, out var resolvedLanguage)
+            ? resolvedLanguage
+            : _language.GetLanguage(messageSource);
+
+        var verb = LanguagePresentation.ResolveVerb(language, speech, _random);
+        var fontId = LanguagePresentation.ResolveFontId(language, speech);
+        var fontSize = LanguagePresentation.ResolveFontSize(language, speech);
 
         var content = escapeMarkup
             ? FormattedMessage.EscapeText(message)
             : message;
 
-        var wrappedMessage = Loc.GetString(speech.Bold ? "chat-radio-message-wrap-bold" : "chat-radio-message-wrap",
-            ("color", channel.Color),
-            ("fontType", speech.FontId),
-            ("fontSize", speech.FontSize),
-            ("verb", Loc.GetString(_random.Pick(speech.SpeechVerbStrings))),
-            ("channel", $"\\[{channel.LocalizedName}\\]"),
-            ("name", name),
-            ("message", content));
+        var wrappedMessage = WrapRadioMessage(language, channel, speech.Bold, name, content, verb, fontId, fontSize);
 
         // most radios are relayed to chat, so lets parse the chat message beforehand
         var chat = new ChatMessage(
@@ -91,7 +103,25 @@ public sealed partial class RadioSystem : SharedRadioSystem
             NetEntity.Invalid,
             null);
         var chatMsg = new MsgChatMessage { Message = chat };
-        var ev = new RadioReceiveEvent(message, messageSource, channel, radioSource, chatMsg);
+
+        MsgChatMessage? obfuscatedChatMsg = null;
+        if (!LanguagePresentation.IsDefaultFastPath(language))
+        {
+            var obfuscated = _language.ObfuscateSpeech(message, language);
+            var obfuscatedContent = escapeMarkup
+                ? FormattedMessage.EscapeText(obfuscated)
+                : obfuscated;
+            var obfuscatedWrappedMessage = WrapRadioMessage(language, channel, speech.Bold, name, obfuscatedContent, verb, fontId, fontSize);
+            var obfuscatedChat = new ChatMessage(
+                ChatChannel.Radio,
+                obfuscated,
+                obfuscatedWrappedMessage,
+                NetEntity.Invalid,
+                null);
+            obfuscatedChatMsg = new MsgChatMessage { Message = obfuscatedChat };
+        }
+
+        var ev = new RadioReceiveEvent(message, messageSource, channel, radioSource, chatMsg, obfuscatedChatMsg, language.ID);
 
         var sendAttemptEv = new RadioSendAttemptEvent(channel, radioSource);
         RaiseLocalEvent(ref sendAttemptEv);
@@ -138,6 +168,42 @@ public sealed partial class RadioSystem : SharedRadioSystem
 
         _replay.RecordServerMessage(chat);
         _messages.Remove(message);
+    }
+
+    private string WrapRadioMessage(
+        LanguagePrototype language,
+        RadioChannelPrototype channel,
+        bool bold,
+        string name,
+        string content,
+        string verb,
+        string fontId,
+        int fontSize)
+    {
+        var displayName = LanguagePresentation.AppendVisibleLanguageTag(name, language);
+
+        if (LanguagePresentation.IsDefaultFastPath(language))
+        {
+            return Loc.GetString(bold ? "chat-radio-message-wrap-bold" : "chat-radio-message-wrap",
+                ("color", channel.Color),
+                ("fontType", fontId),
+                ("fontSize", fontSize),
+                ("verb", verb),
+                ("channel", $"\\[{channel.LocalizedName}\\]"),
+                ("name", displayName),
+                ("message", content));
+        }
+
+        var languageColor = language.SpeechOverride.Color ?? channel.Color;
+        return Loc.GetString(bold ? "chat-radio-message-wrap-bold-language" : "chat-radio-message-wrap-language",
+            ("color", channel.Color),
+            ("languageColor", languageColor.ToHex()),
+            ("fontType", fontId),
+            ("fontSize", fontSize),
+            ("verb", verb),
+            ("channel", $"\\[{channel.LocalizedName}\\]"),
+            ("name", displayName),
+            ("message", content));
     }
 
     /// <inheritdoc cref="TelecomServerComponent"/>

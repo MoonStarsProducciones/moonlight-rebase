@@ -1,7 +1,11 @@
 using System.Linq;
+using Content.Shared.Administration;
+using Content.Shared.Bed.Sleep;
 using Content.Shared.Chat;
 using Content.Shared.Database;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Moonlight.Language;
+using Content.Shared.Moonlight.Language.Systems;
 using Content.Shared.Radio;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -12,19 +16,25 @@ namespace Content.Server.Chat.Systems;
 
 public sealed partial class ChatSystem
 {
+    [Dependency] private LanguageSystem _language = default!;
+
     private void SendEntitySpeak(
         EntityUid source,
         string originalMessage,
         ChatTransmitRange range,
         string? nameOverride,
         bool hideLog = false,
-        bool ignoreActionBlocker = false
+        bool ignoreActionBlocker = false,
+        LanguagePrototype? languageOverride = null
         )
     {
-        if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker)
+        var language = languageOverride ?? _language.GetLanguage(source);
+        if (!CanSpeakInLanguage(source, language, ignoreActionBlocker))
             return;
 
-        var message = TransformSpeech(source, originalMessage);
+        var message = language.SpeechOverride.RequireSpeech
+            ? TransformSpeech(source, originalMessage)
+            : originalMessage;
 
         if (message.Length == 0)
             return;
@@ -49,16 +59,26 @@ public sealed partial class ChatSystem
 
         var messageName = ChatNameLinks ? $"[textlink=\"{FormattedMessage.EscapeStringParameter(name)}\" entity=\"{GetNetEntity(source)}\" entitynamecolor=\"true\"]" : FormattedMessage.EscapeText(name);
 
-        var wrappedMessage = Loc.GetString(speech.Bold ? "chat-manager-entity-say-bold-wrap-message" : "chat-manager-entity-say-wrap-message",
-            ("entityName", messageName),
-            ("verb", Loc.GetString(_random.Pick(speech.SpeechVerbStrings))),
-            ("fontType", speech.FontId),
-            ("fontSize", speech.FontSize),
-            ("message", FormattedMessage.EscapeText(message)));
+        var verb = LanguagePresentation.ResolveVerb(language, speech, _random);
+        var fontId = LanguagePresentation.ResolveFontId(language, speech);
+        var fontSize = LanguagePresentation.ResolveFontSize(language, speech);
+        var color = language.SpeechOverride.Color;
 
-        SendInVoiceRange(ChatChannel.Local, message, wrappedMessage, source, range);
+        var wrappedMessage = BuildEntitySayWrappedMessage(language, speech.Bold, messageName, verb, fontId, fontSize, color, message);
+        string? languageObfuscatedMessage = null;
 
-        var ev = new EntitySpokeEvent(source, message, null, null);
+        if (LanguagePresentation.IsDefaultFastPath(language))
+        {
+            SendInVoiceRange(ChatChannel.Local, message, wrappedMessage, source, range);
+        }
+        else
+        {
+            languageObfuscatedMessage = _language.ObfuscateSpeech(message, language);
+            var wrappedObfuscatedMessage = BuildEntitySayWrappedMessage(language, speech.Bold, messageName, verb, fontId, fontSize, color, languageObfuscatedMessage);
+            SendInVoiceRange(ChatChannel.Local, message, wrappedMessage, languageObfuscatedMessage, wrappedObfuscatedMessage, language, source, range);
+        }
+
+        var ev = new EntitySpokeEvent(source, message, null, null, language.ID, languageObfuscatedMessage);
         RaiseLocalEvent(source, ev, true);
 
         // To avoid logging any messages sent by entities that are not players, like vendors, cloning, etc.
@@ -91,86 +111,224 @@ public sealed partial class ChatSystem
         RadioChannelPrototype? channel,
         string? nameOverride,
         bool hideLog = false,
-        bool ignoreActionBlocker = false
+        bool ignoreActionBlocker = false,
+        LanguagePrototype? languageOverride = null
         )
     {
-        if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker)
+        var language = languageOverride ?? _language.GetLanguage(source);
+        if (!CanSpeakInLanguage(source, language, ignoreActionBlocker))
             return;
 
-        var message = TransformSpeech(source, FormattedMessage.RemoveMarkupOrThrow(originalMessage));
+        var cleanMessage = FormattedMessage.RemoveMarkupOrThrow(originalMessage);
+        var message = language.SpeechOverride.RequireSpeech
+            ? TransformSpeech(source, cleanMessage)
+            : cleanMessage;
         if (message.Length == 0)
             return;
 
-        var obfuscatedMessage = ObfuscateMessageReadability(message, 0.2f);
-
         // get the entity's name by visual identity (if no override provided).
-        string nameIdentity = FormattedMessage.EscapeText(nameOverride ?? Identity.Name(source, EntityManager));
+        string identityName = FormattedMessage.EscapeText(nameOverride ?? Identity.Name(source, EntityManager));
         // get the entity's name by voice (if no override provided).
-        string name;
+        string voiceName;
         if (nameOverride != null)
         {
-            name = nameOverride;
+            voiceName = nameOverride;
         }
         else
         {
             var nameEv = new TransformSpeakerNameEvent(source, Name(source));
             RaiseLocalEvent(source, nameEv);
-            name = nameEv.VoiceName;
+            voiceName = nameEv.VoiceName;
         }
-        name = FormattedMessage.EscapeText(name);
+        voiceName = FormattedMessage.EscapeText(voiceName);
 
-        var wrappedMessage = Loc.GetString("chat-manager-entity-whisper-wrap-message",
-            ("entityName", name), ("message", FormattedMessage.EscapeText(message)));
+        var speech = GetSpeechVerb(source, message);
+        var verb = LanguagePresentation.ResolveVerb(language, speech, _random);
+        var fontId = LanguagePresentation.ResolveFontId(language, speech);
+        var fontSize = LanguagePresentation.ResolveFontSize(language, speech);
+        var color = language.SpeechOverride.Color;
 
-        var wrappedobfuscatedMessage = Loc.GetString("chat-manager-entity-whisper-wrap-message",
-            ("entityName", nameIdentity), ("message", FormattedMessage.EscapeText(obfuscatedMessage)));
+        var readabilityObfuscated = ObfuscateMessageReadability(message, 0.2f);
+        var isDefaultFastPath = LanguagePresentation.IsDefaultFastPath(language);
+        string? languageObfuscatedMessage = null;
 
-        var wrappedUnknownMessage = Loc.GetString("chat-manager-entity-whisper-unknown-wrap-message",
-            ("message", FormattedMessage.EscapeText(obfuscatedMessage)));
+        var wrappedReadable = BuildEntityWhisperWrappedMessage(language, false, voiceName, verb, fontId, fontSize, color, message);
+        var wrappedReadableMuffled = BuildEntityWhisperWrappedMessage(language, false, identityName, verb, fontId, fontSize, color, readabilityObfuscated);
+        var wrappedReadableUnknown = BuildEntityWhisperWrappedMessage(language, true, null, verb, fontId, fontSize, color, readabilityObfuscated);
 
+        string? wrappedObfuscatedReadable = null;
+        string? wrappedObfuscatedMuffled = null;
+        string? wrappedObfuscatedUnknown = null;
+
+        if (!isDefaultFastPath)
+        {
+            languageObfuscatedMessage = _language.ObfuscateSpeech(message, language);
+            wrappedObfuscatedReadable = BuildEntityWhisperWrappedMessage(language, false, voiceName, verb, fontId, fontSize, color, languageObfuscatedMessage);
+            wrappedObfuscatedMuffled = BuildEntityWhisperWrappedMessage(language, false, identityName, verb, fontId, fontSize, color, languageObfuscatedMessage);
+            wrappedObfuscatedUnknown = BuildEntityWhisperWrappedMessage(language, true, null, verb, fontId, fontSize, color, languageObfuscatedMessage);
+        }
 
         foreach (var (session, data) in GetRecipients(source, WhisperMuffledRange))
         {
-            EntityUid listener;
-
             if (session.AttachedEntity is not { Valid: true } playerEntity)
                 continue;
-            listener = session.AttachedEntity.Value;
 
             if (MessageRangeCheck(session, data, range) != MessageRangeCheckResult.Full)
-                continue; // Won't get logged to chat, and ghosts are too far away to see the pop-up, so we just won't send it to them.
+                continue;
+
+            var listener = playerEntity;
+            var understands = isDefaultFastPath || _language.CanUnderstand(listener, language);
 
             if (data.Range <= WhisperClearRange || data.Observer)
-                _chatManager.ChatMessageToOne(ChatChannel.Whisper, message, wrappedMessage, source, false, session.Channel);
-            //If listener is too far, they only hear fragments of the message
+            {
+                _chatManager.ChatMessageToOne(ChatChannel.Whisper,
+                    understands ? message : languageObfuscatedMessage!,
+                    understands ? wrappedReadable : wrappedObfuscatedReadable!,
+                    source, false, session.Channel);
+            }
             else if (_examineSystem.InRangeUnOccluded(source, listener, WhisperMuffledRange))
-                _chatManager.ChatMessageToOne(ChatChannel.Whisper, obfuscatedMessage, wrappedobfuscatedMessage, source, false, session.Channel);
-            //If listener is too far and has no line of sight, they can't identify the whisperer's identity
+            {
+                _chatManager.ChatMessageToOne(ChatChannel.Whisper,
+                    understands ? readabilityObfuscated : languageObfuscatedMessage!,
+                    understands ? wrappedReadableMuffled : wrappedObfuscatedMuffled!,
+                    source, false, session.Channel);
+            }
             else
-                _chatManager.ChatMessageToOne(ChatChannel.Whisper, obfuscatedMessage, wrappedUnknownMessage, source, false, session.Channel);
+            {
+                _chatManager.ChatMessageToOne(ChatChannel.Whisper,
+                    understands ? readabilityObfuscated : languageObfuscatedMessage!,
+                    understands ? wrappedReadableUnknown : wrappedObfuscatedUnknown!,
+                    source, false, session.Channel);
+            }
         }
 
-        _replay.RecordServerMessage(new ChatMessage(ChatChannel.Whisper, message, wrappedMessage, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
+        _replay.RecordServerMessage(new ChatMessage(ChatChannel.Whisper, message, wrappedReadable, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
 
-        var ev = new EntitySpokeEvent(source, message, channel, obfuscatedMessage);
-        RaiseLocalEvent(source, ev, true);
+        var spokeEv = new EntitySpokeEvent(source, message, channel, readabilityObfuscated, language.ID, languageObfuscatedMessage);
+        RaiseLocalEvent(source, spokeEv, true);
         if (!hideLog)
             if (originalMessage == message)
             {
-                if (name != Name(source))
-                    _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Whisper from {source} as {name}: {originalMessage}.");
+                if (voiceName != Name(source))
+                    _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Whisper from {source} as {voiceName}: {originalMessage}.");
                 else
                     _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Whisper from {source}: {originalMessage}.");
             }
             else
             {
-                if (name != Name(source))
+                if (voiceName != Name(source))
                     _adminLogger.Add(LogType.Chat, LogImpact.Low,
-                    $"Whisper from {source} as {name}, original: {originalMessage}, transformed: {message}.");
+                    $"Whisper from {source} as {voiceName}, original: {originalMessage}, transformed: {message}.");
                 else
                     _adminLogger.Add(LogType.Chat, LogImpact.Low,
                     $"Whisper from {source}, original: {originalMessage}, transformed: {message}.");
             }
+    }
+
+    private bool CanSpeakInLanguage(EntityUid source, LanguagePrototype language, bool ignoreActionBlocker)
+    {
+        if (ignoreActionBlocker)
+            return true;
+
+        if (language.SpeechOverride.RequireSpeech)
+            return _actionBlocker.CanSpeak(source);
+
+        // Non-verbal languages bypass speech/mute status effects, but not admin mute, sleep, or incapacitation.
+        if (TryComp<AdminFrozenComponent>(source, out var frozen) && frozen.Muted)
+            return false;
+
+        if (HasComp<SleepingComponent>(source))
+            return false;
+
+        return !_mobStateSystem.IsDead(source) && !_mobStateSystem.IsCritical(source);
+    }
+
+    private string BuildEntitySayWrappedMessage(
+        LanguagePrototype language,
+        bool bold,
+        string entityName,
+        string verb,
+        string fontId,
+        int fontSize,
+        Color? color,
+        string message)
+    {
+        var escapedMessage = FormattedMessage.EscapeText(message);
+        var displayName = LanguagePresentation.AppendVisibleLanguageTag(entityName, language);
+        string wrapId;
+
+        if (language.SpeechOverride.MessageWrapOverrides.TryGetValue(InGameICChatType.Speak, out var wrapOverride))
+            wrapId = wrapOverride.ToString();
+        else if (color is not null)
+            wrapId = bold
+                ? "chat-manager-entity-say-bold-language-wrap-message"
+                : "chat-manager-entity-say-language-wrap-message";
+        else
+            wrapId = bold
+                ? "chat-manager-entity-say-bold-wrap-message"
+                : "chat-manager-entity-say-wrap-message";
+
+        return Loc.GetString(wrapId,
+            ("entityName", displayName),
+            ("verb", verb),
+            ("fontType", fontId),
+            ("fontSize", fontSize),
+            ("color", (color ?? Color.LightGray).ToHex()),
+            ("message", escapedMessage));
+    }
+
+    private string BuildEntityWhisperWrappedMessage(
+        LanguagePrototype language,
+        bool unknown,
+        string? entityName,
+        string verb,
+        string fontId,
+        int fontSize,
+        Color? color,
+        string message)
+    {
+        var escapedMessage = FormattedMessage.EscapeText(message);
+        var displayName = unknown ? string.Empty : LanguagePresentation.AppendVisibleLanguageTag(entityName ?? string.Empty, language);
+
+        if (!unknown && language.SpeechOverride.MessageWrapOverrides.TryGetValue(InGameICChatType.Whisper, out var wrapOverride))
+        {
+            return Loc.GetString(wrapOverride.ToString(),
+                ("entityName", displayName),
+                ("verb", verb),
+                ("fontType", fontId),
+                ("fontSize", fontSize),
+                ("color", (color ?? Color.LightGray).ToHex()),
+                ("message", escapedMessage));
+        }
+
+        if (color is { } messageColor)
+        {
+            if (unknown)
+            {
+                return Loc.GetString("chat-manager-entity-whisper-unknown-language-wrap-message",
+                    ("fontType", fontId),
+                    ("fontSize", fontSize),
+                    ("color", messageColor.ToHex()),
+                    ("message", escapedMessage));
+            }
+
+            return Loc.GetString("chat-manager-entity-whisper-language-wrap-message",
+                ("entityName", displayName),
+                ("fontType", fontId),
+                ("fontSize", fontSize),
+                ("color", messageColor.ToHex()),
+                ("message", escapedMessage));
+        }
+
+        if (unknown)
+        {
+            return Loc.GetString("chat-manager-entity-whisper-unknown-wrap-message",
+                ("message", escapedMessage));
+        }
+
+        return Loc.GetString("chat-manager-entity-whisper-wrap-message",
+            ("entityName", displayName),
+            ("message", escapedMessage));
     }
 
     protected override void SendEntityEmote(

@@ -146,6 +146,9 @@
   id: MobVulpkanin
   name: Urist McArfArf
   components:
+  - type: LanguageSpeaker
+    speaks: [ TauCetiBasic, Canilunzt ]
+    understands: [ TauCetiBasic, Canilunzt ]
   - type: DamageVisuals
     damageOverlayGroups:
       Brute:
