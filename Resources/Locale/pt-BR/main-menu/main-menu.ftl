@@ -1,4 +1,4 @@
-main-menu-invalid-username-with-reason = Nome de usuario invalido:
+main-menu-invalid-username-with-reason = Nome de usuário invalido:
                                          {$invalidReason}
 main-menu-invalid-username = Nome de usuario invalido
 main-menu-failed-to-connect = Falha ao conectar:
