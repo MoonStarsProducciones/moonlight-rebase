@@ -1,0 +1,59 @@
+{
+  "rules": [
+    {
+      "paths": [
+        "Content.Common.Moonlight/Humanoid/EyeColor.cs"
+      ],
+      "license": "LicenseRef-Starlight"
+    },
+    {
+      "paths": [
+        "Content.Server.Moonlight/Shadekin/ShadekinSystem.cs",
+        "Content.Shared.Moonlight/Shadekin/ShadekinComponent.cs",
+        "Content.Shared.Moonlight/LightDetection/DarkLightComponent.cs",
+        "Content.Shared/Humanoid/Prototypes/SpeciesPrototype.Moonlight.cs"
+      ],
+      "license": "LicenseRef-Starlight"
+    },
+    {
+      "paths": [
+        "Resources/Prototypes/_Moonlight/Alerts/shadekin.yml",
+        "Resources/Prototypes/_Moonlight/Body/Species/shadekin.yml",
+        "Resources/Prototypes/_Moonlight/Body/shadekin.yml",
+        "Resources/Prototypes/_Moonlight/Damage/ModifierSets/shadekin.yml",
+        "Resources/Prototypes/_Moonlight/Datasets/Names/shadekin.yml",
+        "Resources/Prototypes/_Moonlight/Entities/Mobs/Customization/Markings/shadekin.yml",
+        "Resources/Prototypes/_Moonlight/Entities/Objects/Fun/Plushies/shadekin.yml",
+        "Resources/Prototypes/_Moonlight/SoundCollections/shadekin.yml",
+        "Resources/Prototypes/_Moonlight/Species/shadekin.yml",
+        "Resources/Prototypes/_Moonlight/Voice/shadekin.yml",
+        "Resources/Locale/en-US/_Moonlight/chat/shadekin.ftl",
+        "Resources/Locale/en-US/_Moonlight/datasets/names/shadekin.ftl",
+        "Resources/Locale/en-US/_Moonlight/markings/shadekin.ftl",
+        "Resources/Locale/en-US/_Moonlight/species/shadekin.ftl",
+        "Resources/ServerInfo/_Moonlight/Guidebook/Mobs/Shadekin.xml"
+      ],
+      "license": "LicenseRef-Starlight"
+    },
+    {
+      "paths": [
+        "Content.Common.Moonlight/**",
+        "Content.Shared.Moonlight/**",
+        "Content.Client.Moonlight/**",
+        "Content.Server.Moonlight/**"
+      ],
+      "extensions": [
+        ".cs",
+        ".xaml"
+      ],
+      "license": "MIT"
+    },
+    {
+      "paths": [
+        "Tools/check_crlf.py",
+        "Tools/attribution/*.py"
+      ],
+      "license": "MIT"
+    }
+  ]
+}

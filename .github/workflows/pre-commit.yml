@@ -38,6 +38,10 @@ jobs:
         with:
           extra_args: --from-ref ${{ github.event.pull_request.base.sha }} --to-ref ${{ github.event.pull_request.head.sha }}
 
+
+      - name: Audit Attribution Headers
+        run: python Tools/attribution/attribution_headers.py --check --all
+
       - name: Explain
         if: failure()
         run: |

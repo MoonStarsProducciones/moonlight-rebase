@@ -1,0 +1,125 @@
+# SPDX-License-Identifier: LicenseRef-Starlight
+# Ported from: https://github.com/MoonStarsProducciones/Moonlight-station/blob/1e029225214dfc5d415a3cea1532d734885f3181/Resources/Prototypes/_StarLight/Voice/speech_emotes.yml
+# Ported from: https://github.com/MoonStarsProducciones/Moonlight-station/blob/1e029225214dfc5d415a3cea1532d734885f3181/Resources/Prototypes/_StarLight/Voice/speech_emote_sounds.yml
+
+- type: emote
+  id: Mar
+  name: chat-emote-name-mar
+  category: Vocal
+  available: false
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["chat-emote-msg-mar"]
+  chatTriggers:
+    - mar
+    - mar.
+    - mar!
+    - mar?
+    - mars
+    - mars.
+    - mars!
+    - mars?
+
+- type: emote
+  id: Wurble
+  name: chat-emote-name-wurble
+  category: Vocal
+  available: false
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["chat-emote-msg-wurble"]
+  chatTriggers:
+    - wurble
+    - wurble.
+    - wurble!
+    - wurble?
+    - wurbles
+    - wurbles.
+    - wurbles!
+    - wurbles?
+
+- type: emoteSounds
+  id: MaleShadekin
+  voiceSelectorName: humanoid-profile-editor-voice-masculine
+  params:
+    variation: 0.125
+  sounds:
+    Scream:
+      collection: ShadekinMaleScreams
+    Laugh:
+      collection: MaleLaugh
+    Sneeze:
+      collection: MaleSneezes
+    Cough:
+      collection: MaleCoughs
+    Yawn:
+      collection: MaleYawn
+    Snore:
+      collection: Snores
+    Sigh:
+      collection: MaleSigh
+    Crying:
+      collection: MaleCry
+    Whistle:
+      collection: Whistles
+    Weh:
+      collection: Weh
+    Gasp:
+      collection: MaleGasp
+    DefaultDeathgasp:
+      collection: MaleDeathGasp
+    Mar:
+      path: /Audio/_Moonlight/Voice/Shadekin/mar.ogg
+    Wurble:
+      path: /Audio/_Moonlight/Voice/Shadekin/wurble.ogg
+    Hiss:
+      collection: CatHisses
+    Growl:
+      collection: VulpkaninGrowls
+
+- type: emoteSounds
+  id: FemaleShadekin
+  voiceSelectorName: humanoid-profile-editor-voice-feminine
+  params:
+    variation: 0.125
+  sounds:
+    Scream:
+      collection: ShadekinFemaleScreams
+    Laugh:
+      collection: FemaleLaugh
+    Sneeze:
+      collection: FemaleSneezes
+    Cough:
+      collection: FemaleCoughs
+    Yawn:
+      collection: FemaleYawn
+    Snore:
+      collection: Snores
+    Sigh:
+      collection: FemaleSigh
+    Crying:
+      collection: FemaleCry
+    Whistle:
+      collection: Whistles
+    Weh:
+      collection: Weh
+    Gasp:
+      collection: FemaleGasp
+    DefaultDeathgasp:
+      collection: FemaleDeathGasp
+    Mar:
+      path: /Audio/_Moonlight/Voice/Shadekin/mar.ogg
+    Wurble:
+      path: /Audio/_Moonlight/Voice/Shadekin/wurble.ogg
+    Hiss:
+      collection: CatHisses
+    Growl:
+      collection: VulpkaninGrowls

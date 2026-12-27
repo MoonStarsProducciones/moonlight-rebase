@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 using Content.Server.Moonlight.IoC;
 using Robust.Shared.ContentPack;
 
