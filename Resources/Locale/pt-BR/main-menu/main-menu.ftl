@@ -1,0 +1,13 @@
+main-menu-invalid-username-with-reason = Nome de usuario invalido:
+                                         {$invalidReason}
+main-menu-invalid-username = Nome de usuario invalido
+main-menu-failed-to-connect = Falha ao conectar:
+                              {$reason}
+main-menu-username-label = Usuario:
+main-menu-username-text = Nome do usuario
+main-menu-address-label = Endereço do servidor:
+main-menu-join-public-server-button = Entre em um servidor publico
+main-menu-join-public-server-button-tooltip = Você não pode entrar em servidor publico com build em debug.
+main-menu-direct-connect-button = Conectar Diretamente
+main-menu-options-button = Configurações
+main-menu-quit-button = Sair
