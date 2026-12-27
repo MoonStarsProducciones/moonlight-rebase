@@ -40,6 +40,9 @@ public sealed partial class IonLawLocalizationSystem : EntitySystem
         Loc.AddFunction(culture, "ION-OBJECT", _ => GetIonLawValue("ION-OBJECT"));
         Loc.AddFunction(culture, "ION-HARM-PROTECT", _ => GetIonLawValue("ION-HARM-PROTECT"));
         Loc.AddFunction(culture, "ION-VERB", _ => GetIonLawValue("ION-VERB"));
+
+        // Moonlight - setup localization fallback
+        SetupFallbackLocalization();
     }
 
     /// <summary>
