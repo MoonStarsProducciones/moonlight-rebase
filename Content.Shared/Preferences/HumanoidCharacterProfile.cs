@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using Content.Shared.CCVar;
 using Content.Shared.Chat.Prototypes;
@@ -36,7 +37,7 @@ namespace Content.Shared.Preferences
         public static readonly ProtoId<SpeciesPrototype> DefaultSpecies = "Human";
         public static readonly ProtoId<EmoteSoundsPrototype> DefaultVoice = "MaleHuman";
         // Moonlight - I hope people don't overreact.
-        private static readonly Regex RestrictedNameRegex = new(@"[^A-Za-z0-9À-ÖØ-öø-ÿĀ-ɏ\p{M} '\-]");
+        private static readonly Regex RestrictedNameRegex = new(@"[^A-Za-z0-9À-ÖØ-öø-ÿĀ-ɏ '\-]");
         private static readonly Regex ICNameCaseRegex = new(@"^(?<word>\w)|\b(?<word>\w)(?=\w*$)");
 
         /// <summary>
@@ -674,13 +675,14 @@ namespace Content.Shared.Preferences
             {
                 name = GetName(Species, gender);
             }
-            else if (Name.Length > maxNameLength)
-            {
-                name = Name[..maxNameLength];
-            }
             else
             {
-                name = Name;
+                // Normalize decomposed accents such as "Joa\u0303o" before checking the length limit.
+                name = Name.Normalize(NormalizationForm.FormC);
+                if (name.Length > maxNameLength)
+                {
+                    name = name[..maxNameLength];
+                }
             }
 
             name = name.Trim();

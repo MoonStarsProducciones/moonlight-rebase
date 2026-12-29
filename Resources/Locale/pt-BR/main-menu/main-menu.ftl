@@ -1,10 +1,12 @@
 main-menu-invalid-username-with-reason = Nome de usuário inválido:
                                          {$invalidReason}
 main-menu-invalid-username = Nome de usuário inválido
-main-menu-address-placeholder = ip:porta
+main-menu-address-placeholder = endereço:porta
 main-menu-connection-error-title = Erro de conexão.
 main-menu-connection-error-message = Não foi possível conectar:
                                      {$reason}
+main-menu-invalid-address = Endereço inválido.
+main-menu-invalid-port = Porta inválida.
 main-menu-failed-to-connect = Falha ao conectar:
                               {$reason}
 main-menu-username-label = Usuário:

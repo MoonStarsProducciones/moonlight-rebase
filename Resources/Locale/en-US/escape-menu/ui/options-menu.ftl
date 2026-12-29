@@ -22,6 +22,7 @@ ui-options-general-language = Language
 ui-options-general-ui-style = UI Style
 ui-options-language = Language:
 ui-options-language-restart-note = Applies on next launch or reconnect.
+ui-options-language-enforced = Language is enforced by the server.
 # Keep language names from its origin so people won't suffer it they select the wrong one.
 ui-options-language-en-us = English (US)
 ui-options-language-pt-br = Português (Brasil)

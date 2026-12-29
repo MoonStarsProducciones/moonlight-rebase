@@ -2,11 +2,9 @@ using System.Linq;
 using Content.Client.Guidebook.Controls;
 using Content.Client.Guidebook.Richtext;
 using Content.Shared.Guidebook;
-using Content.Shared.Localizations;
 using Pidgin;
 using Robust.Client.UserInterface;
 using Robust.Shared.ContentPack;
-using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Reflection;
 using Robust.Shared.Sandboxing;
@@ -24,7 +22,6 @@ public sealed partial class DocumentParsingManager
     [Dependency] private IReflectionManager _reflectionManager = default!;
     [Dependency] private IResourceManager _resourceManager = default!;
     [Dependency] private ISandboxHelper _sandboxHelper = default!;
-    [Dependency] private ILocalizationManager _localization = default!;
 
     private readonly Dictionary<string, Parser<char, Control>> _tagControlParsers = new();
     private Parser<char, Control> _controlParser = default!;
@@ -65,27 +62,6 @@ public sealed partial class DocumentParsingManager
     public bool TryAddMarkup(Control control, GuideEntry entry)
     {
         return TryAddMarkup(control, ReadGuideText(entry));
-    }
-
-    public ResPath ResolveGuidePath(ResPath path)
-    {
-        var culture = _localization.DefaultCulture;
-        if (culture == null || culture.Name == ContentLocalizationManager.FallbackCultureName)
-            return path;
-
-        const string guideRoot = "/ServerInfo/Guidebook/";
-        var canonical = path.CanonPath;
-        if (!canonical.StartsWith(guideRoot, StringComparison.OrdinalIgnoreCase))
-            return path;
-
-        var localized = new ResPath($"{guideRoot}{culture.Name}/{canonical[guideRoot.Length..]}");
-        return _resourceManager.ContentFileExists(localized) ? localized : path;
-    }
-
-    public string ReadGuideText(GuideEntry entry)
-    {
-        using var file = _resourceManager.ContentFileReadText(ResolveGuidePath(entry.Text));
-        return file.ReadToEnd();
     }
 
     public bool TryAddMarkup(Control control, string text)

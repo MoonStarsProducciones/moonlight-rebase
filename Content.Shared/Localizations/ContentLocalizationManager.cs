@@ -1,4 +1,3 @@
-using System;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -10,10 +9,6 @@ namespace Content.Shared.Localizations
     {
         [Dependency] private ILocalizationManager _loc = default!;
 
-        // If you want to change your codebase's language, do it here.
-        // Moonlight - Now it's fallback culture
-
-        public const string DefaultCultureName = "pt-BR";
         public const string FallbackCultureName = "en-US";
 
         /// <summary>
@@ -29,47 +24,7 @@ namespace Content.Shared.Localizations
 
         public void Initialize()
         {
-            var fallback = new CultureInfo(FallbackCultureName);
-            if (!_loc.HasCulture(fallback))
-                _loc.LoadCulture(fallback);
-
-            RegisterFunctions(fallback);
-
-            var active = new CultureInfo(DefaultCultureName);
-            if (!_loc.HasCulture(active))
-                _loc.LoadCulture(active);
-
-            // Moonlight - That'll do.
-            _loc.SetCulture(active);
-            _loc.SetFallbackCulture(fallback);
-            RegisterFunctions(active);
-        }
-
-        private void RegisterFunctions(CultureInfo culture)
-        {
-            _loc.AddFunction(culture, "PRESSURE", FormatPressure);
-            _loc.AddFunction(culture, "POWERWATTS", FormatPowerWatts);
-            _loc.AddFunction(culture, "POWERJOULES", FormatPowerJoules);
-            // NOTE: ENERGYWATTHOURS() still takes a value in joules, but formats as watt-hours.
-            _loc.AddFunction(culture, "ENERGYWATTHOURS", FormatEnergyWattHours);
-            _loc.AddFunction(culture, "UNITS", FormatUnits);
-            _loc.AddFunction(culture, "TOSTRING", FormatToString);
-            _loc.AddFunction(culture, "LOC", FormatLoc);
-            _loc.AddFunction(culture, "NATURALFIXED", FormatNaturalFixed);
-            _loc.AddFunction(culture, "NATURALPERCENT", FormatNaturalPercent);
-            _loc.AddFunction(culture, "PLAYTIME", FormatPlaytime);
-
-            // Moonlight - English plural helpers
-            if (culture.Name == FallbackCultureName)
-            {
-                _loc.AddFunction(culture, "MAKEPLURAL", FormatMakePlural);
-                _loc.AddFunction(culture, "MANY", FormatMany);
-            }
-        }
-
-        private CultureInfo GetActiveCulture()
-        {
-            return _loc.DefaultCulture ?? CultureInfo.GetCultureInfo(DefaultCultureName);
+            InitializeMoonlightLocalization();
         }
 
         private ILocValue FormatMany(LocArgs args)
@@ -127,25 +82,6 @@ namespace Content.Shared.Localizations
             }
         }
 
-        /// <summary>
-        /// Formats a list using the active locale's list separator and conjunction rules.
-        /// </summary>
-        private static string FormatListInternal(List<string> list, string conjunctionKey)
-        {
-            if (list.Count <= 0)
-                return string.Empty;
-            if (list.Count == 1)
-                return list[0];
-
-            var conjunction = Loc.GetString(conjunctionKey);
-            if (list.Count == 2)
-                return $"{list[0]} {conjunction} {list[1]}";
-
-            var separator = Loc.GetString("generic-list-separator");
-            var conjunctionPrefix = Loc.GetString("generic-list-conjunction-prefix");
-            return $"{string.Join(separator, list.GetRange(0, list.Count - 1))}{conjunctionPrefix}{conjunction} {list[^1]}";
-        }
-
         // TODO: allow fluent to take in lists of strings so this can be a format function like it should be.
         /// <summary>
         /// Formats a list using the active locale's grammar rules.
@@ -197,14 +133,14 @@ namespace Content.Shared.Localizations
             return new LocValueString(Loc.GetString(id, args.Options.Select(x => (x.Key, x.Value.Value!)).ToArray()));
         }
 
-        private ILocValue FormatToString(LocArgs args)
+        private static ILocValue FormatToString(CultureInfo culture, LocArgs args)
         {
             var arg = args.Args[0];
             var fmt = ((LocValueString) args.Args[1]).Value;
 
             var obj = arg.Value;
             if (obj is IFormattable formattable)
-                return new LocValueString(formattable.ToString(fmt, GetActiveCulture()));
+                return new LocValueString(formattable.ToString(fmt, culture));
 
             return new LocValueString(obj?.ToString() ?? "");
         }

@@ -7,8 +7,8 @@ generic-article-an = um(a)
 generic-and = e
 generic-or = ou
 generic-and-or = e/ou
-generic-list-separator = ", "
-generic-list-conjunction-prefix = " "
+generic-list-separator = { ", " }
+generic-list-conjunction-prefix = { " " }
 
 generic-unknown = desconhecido
 generic-unknown-title = Desconhecido
