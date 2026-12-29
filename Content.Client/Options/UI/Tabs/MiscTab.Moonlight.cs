@@ -116,8 +116,10 @@ public sealed partial class MiscTab
             if (_contentLoc.HasActiveEnforcedCulture())
                 return;
 
-            if (SelectedCulture is { } culture)
-                _cfg.SetCVar(CVars.LocCultureName, culture);
+            if (SelectedCulture is not { } culture)
+                return;
+
+            _cfg.SetCVar(CVars.LocCultureName, culture);
         }
 
         public override void ResetToDefault()
