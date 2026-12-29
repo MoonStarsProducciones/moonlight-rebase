@@ -17,7 +17,7 @@ public sealed partial class ContentLocalizationManager
         _loc.AddFunction(culture, "POWERJOULES", FormatPowerJoules);
         _loc.AddFunction(culture, "ENERGYWATTHOURS", FormatEnergyWattHours);
         _loc.AddFunction(culture, "UNITS", FormatUnits);
-        _loc.AddFunction(culture, "TOSTRING", args => FormatToString(culture, args));
+        _loc.AddFunction(culture, "TOSTRING", FormatToString);
         _loc.AddFunction(culture, "LOC", FormatLoc);
         _loc.AddFunction(culture, "NATURALFIXED", FormatNaturalFixed);
         _loc.AddFunction(culture, "NATURALPERCENT", FormatNaturalPercent);

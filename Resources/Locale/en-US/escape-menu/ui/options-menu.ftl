@@ -18,7 +18,13 @@ ui-options-value-percent = { TOSTRING($value, "P0") }
 # Misc/General menu
 
 ui-options-discordrich = Enable Discord Rich Presence
+ui-options-general-language = Language
 ui-options-general-ui-style = UI Style
+ui-options-language = Language:
+ui-options-language-restart-note = Applies on next launch or reconnect.
+# Keep language names from its origin so people won't suffer it they select the wrong one.
+ui-options-language-en-us = English (US)
+ui-options-language-pt-br = Português (Brasil)
 ui-options-general-discord = Discord
 ui-options-general-cursor = Cursor
 ui-options-general-speech = Speech

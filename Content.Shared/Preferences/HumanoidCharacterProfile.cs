@@ -35,7 +35,8 @@ namespace Content.Shared.Preferences
     {
         public static readonly ProtoId<SpeciesPrototype> DefaultSpecies = "Human";
         public static readonly ProtoId<EmoteSoundsPrototype> DefaultVoice = "MaleHuman";
-        private static readonly Regex RestrictedNameRegex = new(@"[^A-Za-z0-9 '\-]");
+        // Moonlight - I hope people don't overreact.
+        private static readonly Regex RestrictedNameRegex = new(@"[^A-Za-z0-9À-ÖØ-öø-ÿĀ-ɏ\p{M} '\-]");
         private static readonly Regex ICNameCaseRegex = new(@"^(?<word>\w)|\b(?<word>\w)(?=\w*$)");
 
         /// <summary>
