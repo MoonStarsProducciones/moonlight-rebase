@@ -14,6 +14,7 @@ namespace Content.Client.Options.UI
         {
             RobustXamlLoader.Load(this);
             IoCManager.InjectDependencies(this);
+            InitializeMoonlightOptionsMenu();
 
             Tabs.SetTabTitle(0, Loc.GetString("ui-options-tab-misc"));
             Tabs.SetTabTitle(1, Loc.GetString("ui-options-tab-graphics"));

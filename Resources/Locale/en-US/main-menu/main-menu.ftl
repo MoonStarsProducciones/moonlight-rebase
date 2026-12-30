@@ -1,6 +1,12 @@
 main-menu-invalid-username-with-reason = Invalid username:
                                          {$invalidReason}
 main-menu-invalid-username = Invalid username
+main-menu-address-placeholder = address:port
+main-menu-connection-error-title = Connection error.
+main-menu-connection-error-message = Unable to connect:
+                                     {$reason}
+main-menu-invalid-address = Invalid address.
+main-menu-invalid-port = Invalid port.
 main-menu-failed-to-connect = Failed to connect:
                               {$reason}
 main-menu-username-label = Username:

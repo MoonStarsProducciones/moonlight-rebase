@@ -53,6 +53,9 @@ public sealed partial class MiscTab : Control
         Control.AddOptionCheckBox(CCVars.ChatFancyNameBackground, FancyNameBackgroundsCheckBox);
         Control.AddOptionCheckBox(CCVars.StaticStorageUI, StaticStorageUI);
 
+        // Moonlight - language selector
+        InitializeMoonlightLanguageOptions();
+
         Control.Initialize();
     }
 }
