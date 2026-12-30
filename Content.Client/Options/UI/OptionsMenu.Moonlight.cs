@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 using Content.Shared.Localizations;
 
 namespace Content.Client.Options.UI;

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 using Content.Shared.Guidebook;
 using Content.Shared.Localizations;
 using Robust.Shared.ContentPack;

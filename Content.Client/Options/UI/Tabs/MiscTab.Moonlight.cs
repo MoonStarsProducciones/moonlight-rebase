@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 using System.Globalization;
 using Content.Client.Options.UI;
 using Content.Shared.CCVar;

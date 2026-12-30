@@ -32,6 +32,8 @@ def is_moonlight_owned(rel: str) -> bool:
     path = PurePosixPath(rel)
     if path.name in ATTRIBUTION_SIDECARS:
         return False
+    if path.name.endswith(".Moonlight.cs"):
+        return True
     if rel in EXACT_PATHS:
         return True
     if path.parent == PurePosixPath("Tools/attribution") and path.suffix == ".py":
