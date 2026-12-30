@@ -1,4 +1,3 @@
-using System.Globalization;
 using Content.Server.Chat.Managers;
 using Content.Server.Ghost;
 using Content.Server.Station.Systems;
@@ -238,7 +237,7 @@ public sealed partial class CryostorageSystem : SharedCryostorageSystem
                 "earlyleave-cryo-announcement",
                 ("character", name),
                 ("entity", ent.Owner), // gender things for supporting downstreams with other languages
-                ("job", CultureInfo.CurrentCulture.TextInfo.ToTitleCase(jobName))
+                ("job", jobName)
             ), Loc.GetString("earlyleave-cryo-sender"),
             playDefaultSound: false
         );

@@ -1,0 +1,17 @@
+job-supervisors-nanotrasen = a corporação NanoTrasen
+job-supervisors-centcom = o Comando Central
+job-supervisors-captain = o Capitão
+job-supervisors-hop = o Chefe de Pessoal
+job-supervisors-hos = o Chefe de Segurança
+job-supervisors-ce = o Engenheiro-Chefe
+job-supervisors-cmo = o Diretor Médico
+job-supervisors-rd = o Diretor de Pesquisa
+job-supervisors-qm = o Intendente de Logística
+job-supervisors-service = os Cozinheiros, os Botânicos, o Barman e o Chefe de Pessoal
+job-supervisors-engineering = os Engenheiros da Estação, os Técnicos Atmosféricos e o Engenheiro-Chefe
+job-supervisors-medicine = os Médicos, os Paramédicos, os Químicos e o Diretor Médico
+job-supervisors-security = os Oficiais de Segurança, o Carcereiro e o Chefe de Segurança
+job-supervisors-science = os Cientistas e o Diretor de Pesquisa
+job-supervisors-hire = quem quer que contrate você
+job-supervisors-everyone = absolutamente todo mundo
+job-supervisors-nobody = ninguém
