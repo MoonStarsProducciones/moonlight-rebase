@@ -7,3 +7,6 @@ identity-age-old = old
 identity-gender-feminine = woman
 identity-gender-masculine = man
 identity-gender-person = person
+
+identity-unknown = {$age} {$gender}
+identity-unknown-with-job = {$age} {$job} {$gender}

@@ -67,16 +67,11 @@ public sealed class IdentityRepresentation
     /// </summary>
     public string ToStringUnknown()
     {
-        var genderString = TrueGender switch
-        {
-            Gender.Female => Loc.GetString("identity-gender-feminine"),
-            Gender.Male => Loc.GetString("identity-gender-masculine"),
-            Gender.Epicene or Gender.Neuter or _ => Loc.GetString("identity-gender-person")
-        };
+        var genderString = IdentityComponent.GetLocalizedGender(TrueGender);
 
         // i.e. 'young assistant man' or 'old cargo technician person' or 'middle-aged captain'
         return string.IsNullOrWhiteSpace(PresumedJob)
-            ? $"{AgeString} {genderString}"
-            : $"{AgeString} {PresumedJob} {genderString}";
+            ? Loc.GetString("identity-unknown", ("age", AgeString), ("gender", genderString))
+            : Loc.GetString("identity-unknown-with-job", ("age", AgeString), ("job", PresumedJob), ("gender", genderString));
     }
 }

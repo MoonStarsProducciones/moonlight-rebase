@@ -1,0 +1,16 @@
+job-icon-group-command = Comando
+job-icon-group-cargo = Carga
+job-icon-group-engineering = Engenharia
+job-icon-group-medical = Medicina
+job-icon-group-science = Ciência
+job-icon-group-security = Segurança
+job-icon-group-service = Serviço
+job-icon-group-theatre = Teatro
+job-icon-group-civilian = Civil
+job-icon-group-silicon = Silício
+job-icon-group-centcomm = Comando Central
+job-icon-group-task-force = Força-Tarefa
+job-icon-group-antagonist = Antagonista
+job-icon-group-misc = Diversos
+job-icon-group-blank = Em branco
+job-icon-group-admin = Administração

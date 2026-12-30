@@ -1,0 +1,12 @@
+department-Cargo-description = Adquira e entregue suprimentos úteis para o resto da estação.
+department-Civilian-description = Tripulantes sem cargos formais.
+department-Command-description = Gerencie a tripulação e mantenha todos trabalhando com eficiência.
+department-CentralCommand-description = Gerencie a tripulação e mantenha todos trabalhando com eficiência.
+department-Engineering-description = Mantenha e conserte a estação.
+department-Medical-description = Mantenha a tripulação saudável.
+department-Science-description = Pesquise e desenvolva novas tecnologias para a estação.
+department-Security-description = Proteja a estação e mantenha a paz.
+department-Service-description = Atenda às necessidades físicas e psicológicas básicas da tripulação.
+department-Silicon-description = Cumpra os termos do seu conjunto de leis instalado.
+department-Task-Force-description = Realize operações especiais sob a autoridade do Comando Central.
+department-Specific-description = Cargos que nem todas as estações têm.
