@@ -236,7 +236,7 @@ public abstract partial class SharedRadioDeviceSystem : EntitySystem
 
         var channel = ProtoMan.Index(ent.Comp.BroadcastChannel);
         if (_recentlySent.Add((args.Message, args.Source, channel)))
-            _radio.SendRadioMessage(args.Source, args.Message, channel, ent.Owner);
+            _radio.SendRadioMessage(args.Source, args.Message, channel, ent.Owner, languageId: args.LanguageId);
     }
 
     [SubscribeLocalEvent]
@@ -268,7 +268,8 @@ public abstract partial class SharedRadioDeviceSystem : EntitySystem
             InGameICChatType.Whisper,
             ChatTransmitRange.GhostRangeLimit,
             nameOverride: name,
-            checkRadioPrefix: false);
+            checkRadioPrefix: false,
+            languageId: args.LanguageId);
     }
 
     [SubscribeLocalEvent]
@@ -357,4 +358,3 @@ public abstract partial class SharedRadioDeviceSystem : EntitySystem
         Dirty(ent);
     }
 }
-

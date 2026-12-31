@@ -103,11 +103,14 @@ public sealed class ContentPoolManager : PoolManager<TestPair>
 
         var shared = extraAssemblies
                 .Append(typeof(Shared.Entry.EntryPoint).Assembly)
+                .Append(typeof(Shared.Moonlight.Entry.EntryPoint).Assembly)
                 .Append(typeof(PoolManager).Assembly)
                 .ToArray();
 
-        Startup([typeof(Client.Entry.EntryPoint).Assembly],
-            [typeof(Server.Entry.EntryPoint).Assembly],
+        Startup([typeof(Client.Entry.EntryPoint).Assembly,
+                typeof(Client.Moonlight.Entry.EntryPoint).Assembly],
+            [typeof(Server.Entry.EntryPoint).Assembly,
+                typeof(Server.Moonlight.Entry.EntryPoint).Assembly],
             shared);
     }
 }

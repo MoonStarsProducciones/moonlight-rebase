@@ -46,7 +46,8 @@ public sealed partial class TriggerSystem
     private void OnListen(Entity<TriggerOnVoiceComponent> ent, ref ListenEvent args)
     {
         var component = ent.Comp;
-        var message = args.Message.Trim();
+        var rawMessage = args.LanguageObfuscatedMessage ?? args.Message;
+        var message = rawMessage.Trim();
 
         if (component.IsRecording)
         {
@@ -57,7 +58,7 @@ public sealed partial class TriggerSystem
                 return;
 
             if (message.Length >= component.MinLength && message.Length <= component.MaxLength)
-                FinishRecording(ent, args.Source, args.Message);
+                FinishRecording(ent, args.Source, rawMessage);
             else if (message.Length > component.MaxLength)
                 _popup.PopupEntity(Loc.GetString("trigger-on-voice-record-failed-too-long"), ent);
             else if (message.Length < component.MinLength)

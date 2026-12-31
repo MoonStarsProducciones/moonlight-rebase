@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: LicenseRef-Starlight
+# Ported from: https://github.com/ss14Starlight/space-station-14/blob/3aa7ad674373477dd8893dc844362a1759a99676/Resources/Prototypes/_Starlight/Language/Species/bubblish.yml
+
+- type: language
+  id: Bubblish
+  isVisibleLanguage: true
+  chatPrefix: bub
+  speech:
+    color: "#00a3e2dd"
+    fontId: RubikBubbles
+  obfuscation:
+    !type:SyllableObfuscation
+    minSyllables: 1
+    maxSyllables: 3
+    replacement:
+    - blob
+    - plop
+    - pop
+    - bop
+    - boop

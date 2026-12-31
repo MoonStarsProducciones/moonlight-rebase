@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: LicenseRef-Starlight
+# Ported from: https://github.com/ss14Starlight/space-station-14/blob/3aa7ad674373477dd8893dc844362a1759a99676/Resources/Prototypes/_Starlight/fonts.yml
+
+- type: font
+  id: Lymphatic
+  path: /Fonts/_Moonlight/Lymphatic.ttf
+
+- type: font
+  id: RubikBubbles
+  path: /Fonts/_Moonlight/RubikBubbles.ttf
+
+- type: font
+  id: Copperplate
+  path: /Fonts/_Moonlight/Copperplate.otf
+
+- type: font
+  id: Draconic
+  path: /Fonts/_Moonlight/Draconic-modern.otf
+
+- type: font
+  id: MonasteryRaid
+  path: "/Fonts/_Moonlight/Monastery Raid.ttf"

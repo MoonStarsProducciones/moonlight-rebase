@@ -179,6 +179,13 @@ public sealed partial class HumanoidCharacterAppearance : IEquatable<HumanoidCha
             var organs = markingManager.GetOrgans(species);
             skinColor = coloration.Strategy.EnsureVerified(skinColor);
 
+            // Moonlight - Start
+            if (!Common.Moonlight.Humanoid.EyeColor.IsValid(speciesProto.EyeColoration, eyeColor))
+            {
+                eyeColor = Common.Moonlight.Humanoid.EyeColor.EnsureValid(speciesProto.EyeColoration, eyeColor);
+            }
+            // Moonlight - End
+
             foreach (var (organ, _) in appearance.Markings)
             {
                 if (!organs.ContainsKey(organ))

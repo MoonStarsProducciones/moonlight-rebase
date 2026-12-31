@@ -2,7 +2,7 @@ name: Test Packaging
 
 on:
   push:
-    branches: [ master, staging, stable ]
+    branches: [ main ]
     paths:
       - '**.cs'
       - '**.csproj'
@@ -16,7 +16,7 @@ on:
   merge_group:
   pull_request:
     types: [ opened, reopened, synchronize, ready_for_review ]
-    branches: [ master, staging, stable ]
+    branches: [ main ]
     paths:
       - '**.cs'
       - '**.csproj'
@@ -33,9 +33,11 @@ concurrency:
 jobs:
   build:
     name: Test Packaging
-    if: github.actor != 'PJBot' && github.event.pull_request.draft == false
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: read
+      packages: read
     steps:
       - name: Checkout Master
         uses: actions/checkout@v7
@@ -51,12 +53,6 @@ jobs:
         run: |
           cd RobustToolbox/
           git submodule update --init --recursive
-
-      # ubuntu-latest has .NET 10
-      # - name: Setup .NET Core
-      #   uses: actions/setup-dotnet@v5
-      #   with:
-      #     dotnet-version: 10.0.x
 
       - name: Install dependencies
         run: dotnet restore Content.Packaging/Content.Packaging.csproj

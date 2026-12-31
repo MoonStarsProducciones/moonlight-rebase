@@ -1,5 +1,6 @@
 using Content.Shared.Chat;
 using Content.Shared.Inventory.Events;
+using Content.Shared.Moonlight.Language.Systems;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Content.Shared.Radio.EntitySystems;
@@ -13,6 +14,7 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
     [Dependency] private INetManager _netMan = default!;
     [Dependency] private RadioSystem _radio = default!;
     [Dependency] private Content.Shared.StatusEffectNew.StatusEffectsSystem _statusEffects = default!; // Offbrand
+    [Dependency] private LanguageSystem _language = default!;
 
     public override void Initialize()
     {
@@ -50,7 +52,7 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
             && TryComp(component.Headset, out EncryptionKeyHolderComponent? keys)
             && keys.Channels.Contains(args.Channel.ID))
         {
-            _radio.SendRadioMessage(uid, args.Message, args.Channel, component.Headset);
+            _radio.SendRadioMessage(uid, args.Message, args.Channel, component.Headset, languageId: args.LanguageId);
             args.Channel = null; // prevent duplicate messages from other listeners.
         }
     }
@@ -104,14 +106,37 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
         // to have an ActiveRadioComponent
 
         var parent = Transform(uid).ParentUid;
+        var msg = args.ChatMsg;
+        var selectedMessage = args.Message;
+        var selectedLanguageId = args.LanguageId;
+        var selectedObfuscated = args.ObfuscatedChatMsg;
+
+        if (parent.IsValid() &&
+            args.LanguageId is { } languageId &&
+            args.ObfuscatedChatMsg is { } obfuscated &&
+            !_language.CanUnderstand(parent, languageId))
+        {
+            msg = obfuscated;
+            selectedMessage = obfuscated.Message.Message;
+            selectedLanguageId = null;
+            selectedObfuscated = null;
+        }
 
         if (parent.IsValid())
         {
-            var relayEvent = new HeadsetRadioReceiveRelayEvent(args);
+            var relayArgs = new RadioReceiveEvent(
+                selectedMessage,
+                args.MessageSource,
+                args.Channel,
+                args.RadioSource,
+                msg,
+                selectedObfuscated,
+                selectedLanguageId);
+            var relayEvent = new HeadsetRadioReceiveRelayEvent(relayArgs);
             RaiseLocalEvent(parent, ref relayEvent);
         }
 
         if (TryComp(parent, out ActorComponent? actor))
-            _netMan.ServerSendMessage(args.ChatMsg, actor.PlayerSession.Channel);
+            _netMan.ServerSendMessage(msg, actor.PlayerSession.Channel);
     }
 }

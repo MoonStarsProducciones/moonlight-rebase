@@ -1,4 +1,4 @@
-﻿<Control xmlns="https://spacestation14.io"
+<Control xmlns="https://spacestation14.io"
          xmlns:pllax="clr-namespace:Content.Client.Parallax"
          xmlns:clog="clr-namespace:Content.Client.Changelog"
          xmlns:system="clr-namespace:System;assembly=System.Runtime">
@@ -36,7 +36,7 @@
                     <LineEdit Name="AddressBox"
                               Access="Public"
                               Text="localhost"
-                              PlaceHolder="server address:port"
+                              PlaceHolder="{Loc 'main-menu-address-placeholder'}"
                               HorizontalExpand="True" />
                 </GridContainer>
                 <Button Name="DirectConnectButton"

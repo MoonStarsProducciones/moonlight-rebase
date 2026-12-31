@@ -1,0 +1,24 @@
+- files: ["Copperplate.otf"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Copyright Castcraft Software, Inc. 1990 (OPTICopperplate-Light); ported from Starlight"
+  source: "https://github.com/ss14Starlight/space-station-14/blob/dcddcead5ccebaba425441beaf4583e3854c75df/Resources/Fonts/_Starlight/Copperplate.otf"
+
+- files: ["Draconic-modern.otf"]
+  license: "CC-BY-NC-SA-3.0"
+  copyright: "Copyright torinn 2009 (Draconic Modern via FontStruct); ported from Starlight"
+  source: "https://github.com/ss14Starlight/space-station-14/blob/984271ea9227189c48b8be7ca3c83d99820ad1be/Resources/Fonts/_Starlight/Draconic-modern.otf"
+
+- files: ["Lymphatic.ttf"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Lymphatic trademark WhoFuckedWho Corporation / Sacred Nipple Font Foundry, Brode Vosloo; ported from Starlight"
+  source: "https://github.com/ss14Starlight/space-station-14/blob/9b52193f05c3d059825e631f4e4e3b5e0653d1d4/Resources/Fonts/_Starlight/Lymphatic.ttf"
+
+- files: ["Monastery Raid.ttf"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Created with Calligraphr.com; ported from Starlight"
+  source: "https://github.com/ss14Starlight/space-station-14/blob/691b7230bebd853c85206754f5102152b5c2d421/Resources/Fonts/_Starlight/Monastery%20Raid.ttf"
+
+- files: ["RubikBubbles.ttf"]
+  license: "OFL-1.1"
+  copyright: "Copyright 2020 The Rubik Filtered Project Authors (https://github.com/NaN-xyz/Rubik-Filtered); ported from Starlight"
+  source: "https://github.com/ss14Starlight/space-station-14/blob/dcddcead5ccebaba425441beaf4583e3854c75df/Resources/Fonts/_Starlight/RubikBubbles.ttf"

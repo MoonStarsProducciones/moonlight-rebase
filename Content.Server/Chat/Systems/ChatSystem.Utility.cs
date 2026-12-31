@@ -2,6 +2,7 @@ using System.Linq;
 using System.Text;
 using Content.Shared.Chat;
 using Content.Shared.Ghost.Components;
+using Content.Shared.Moonlight.Language;
 using Content.Shared.Players;
 using Content.Shared.Speech.Prototypes;
 using Robust.Shared.Console;
@@ -73,6 +74,36 @@ public sealed partial class ChatSystem
                 continue;
             var entHideChat = entRange == MessageRangeCheckResult.HideChat;
             _chatManager.ChatMessageToOne(channel, message, wrappedMessage, source, entHideChat, session.Channel, author: author);
+        }
+
+        _replay.RecordServerMessage(new ChatMessage(channel, message, wrappedMessage, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
+    }
+
+    /// <summary>
+    /// Sends a language-aware chat message, choosing understood or obfuscated text per recipient.
+    /// </summary>
+    private void SendInVoiceRange(
+        ChatChannel channel,
+        string message,
+        string wrappedMessage,
+        string obfuscatedMessage,
+        string wrappedObfuscatedMessage,
+        LanguagePrototype language,
+        EntityUid source,
+        ChatTransmitRange range,
+        NetUserId? author = null)
+    {
+        foreach (var (session, data) in GetRecipients(source, VoiceRange))
+        {
+            var entRange = MessageRangeCheck(session, data, range);
+            if (entRange == MessageRangeCheckResult.Disallowed)
+                continue;
+
+            var entHideChat = entRange == MessageRangeCheckResult.HideChat;
+            var understood = session.AttachedEntity is { Valid: true } listener && _language.CanUnderstand(listener, language);
+            var sendMessage = understood ? message : obfuscatedMessage;
+            var sendWrappedMessage = understood ? wrappedMessage : wrappedObfuscatedMessage;
+            _chatManager.ChatMessageToOne(channel, sendMessage, sendWrappedMessage, source, entHideChat, session.Channel, author: author);
         }
 
         _replay.RecordServerMessage(new ChatMessage(channel, message, wrappedMessage, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));

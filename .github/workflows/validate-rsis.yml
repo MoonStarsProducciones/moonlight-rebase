@@ -2,7 +2,7 @@ name: RSI Validator
 
 on:
   push:
-    branches: [ master, staging, stable ]
+    branches: [ main ]
   merge_group:
   pull_request:
     types: [ opened, reopened, synchronize, ready_for_review ]
@@ -16,17 +16,23 @@ concurrency:
 jobs:
   validate_rsis:
     name: Validate RSIs
-    if: github.actor != 'PJBot' && github.event.pull_request.draft == false
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
+
       - name: Setup Submodule
         run: git submodule update --init
+
       - name: Pull engine updates
         uses: space-wizards/submodule-dependency@v0.1.5
+
       - name: Install Python dependencies
         run: |
           pip3 install --ignore-installed --user pillow jsonschema
+
       - name: Validate RSIs
         run: |
           python3 RobustToolbox/Schemas/validate_rsis.py Resources/
